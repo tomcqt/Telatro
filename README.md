@@ -1,5 +1,7 @@
 # Telatro
 
+### Notice: This project is still very beta! Please report bugs on the issues page.
+
 Telatro is an online port of the viral card-based videogame, Balatro.
 The name comes from the Latin word "tela", meaning "net" or "web", and the original name of the game, Balatro, which means something along the line of "jester" in Latin.
 
