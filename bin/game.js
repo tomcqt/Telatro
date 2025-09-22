@@ -13,7 +13,7 @@ Module.expectedDataFileDownloads++;
 
   var PACKAGE_PATH;
   if (typeof window === 'object') {
-    PACKAGE_PATH = window['encodeURIComponent'](window.location.pathname.toString().substring(0, window.location.pathname.toString().lastIndexOf('/')) + '/');
+    PACKAGE_PATH = 'https://telatro-cdn.tomcat.sh/'; //custom path because i couldnt host it :P
   } else if (typeof location !== 'undefined') {
       // worker
       PACKAGE_PATH = encodeURIComponent(location.pathname.toString().substring(0, location.pathname.toString().lastIndexOf('/')) + '/');
