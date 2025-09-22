@@ -1,14 +1,14 @@
 echo "Building..."
 mkdir src
-cp -rv engine src
-cp -rv functions src
-cp -rv localization src
-cp -rv resources src
-rm -rv src/resources/textures_preresize
-cp -rv *.lua src
-cp -rv version.jkr src
+cp -r engine src
+cp -r functions src
+cp -r localization src
+cp -r resources src
+rm -r src/resources/textures_preresize
+cp -r *.lua src
+cp -r version.jkr src
 echo "please wait. now compiling to js."
 npx love.js src bin -t Telatro -m 1149289489 -s ASSERTIONS=1 -c -v
-cp -fvr mod/* bin
-rm -rv src
+cp -fr mod/* bin
+rm -r src
 echo "Built!"
