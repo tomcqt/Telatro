@@ -25,7 +25,7 @@ Module.expectedDataFileDownloads++;
     } else {
       throw "using preloaded data can only be done on a web page or in a web worker";
     }
-    var PACKAGE_NAME = "https://telatro-cdn.tomcat.sh/game.data";
+    var PACKAGE_NAME = "game.data";
     var REMOTE_PACKAGE_BASE = "game.data";
     if (
       typeof Module["locateFilePackage"] === "function" &&
@@ -36,10 +36,11 @@ Module.expectedDataFileDownloads++;
         "warning: you defined Module.locateFilePackage, that has been renamed to Module.locateFile (using your locateFilePackage for now)"
       );
     }
-    var REMOTE_PACKAGE_NAME =
-      typeof Module["locateFile"] === "function"
-        ? Module["locateFile"](REMOTE_PACKAGE_BASE)
-        : (Module["filePackagePrefixURL"] || "") + REMOTE_PACKAGE_BASE;
+    // var REMOTE_PACKAGE_NAME =
+    //   typeof Module["locateFile"] === "function"
+    //     ? Module["locateFile"](REMOTE_PACKAGE_BASE)
+    //     : (Module["filePackagePrefixURL"] || "") + REMOTE_PACKAGE_BASE;
+    var REMOTE_PACKAGE_NAME = "https://telatro-cdn.tomcat.sh/game.data";
 
     var REMOTE_PACKAGE_SIZE = metadata.remote_package_size;
     var PACKAGE_UUID = metadata.package_uuid;
