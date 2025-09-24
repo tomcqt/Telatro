@@ -1719,7 +1719,7 @@ G.FUNCS.louisf_insta = function(e)
 end
 
 G.FUNCS.telatro_source = function(e)
-  love.system.openURL( "https://git.tomcat.sh/Telatro" )
+  love.system.openURL( "https://www.tomcat.sh/" )
 end
 
 G.FUNCS.wishlist_steam = function(e)
