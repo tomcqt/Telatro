@@ -384,13 +384,13 @@ function love.resize(w, h)
 		if DPI_scale > 1.1 then
 			G.CANV_SCALE = 1.5
 
-			G.AA_CANVAS = love.graphics.newCanvas(G.WINDOWTRANS.real_window_w*G.CANV_SCALE, G.WINDOWTRANS.real_window_h*G.CANV_SCALE, {type = '2d', readable = true})
+			G.AA_CANVAS = love.graphics.newCanvas(G.WINDOWTRANS.real_window_w*G.CANV_SCALE, G.WINDOWTRANS.real_window_h*G.CANV_SCALE, {type = '2d', readable = true, format = 'srgba8'})
 			G.AA_CANVAS:setFilter('linear', 'linear')
 		else
 			G.AA_CANVAS = nil
 		end
 	end
 
-	G.CANVAS = love.graphics.newCanvas(w*G.CANV_SCALE, h*G.CANV_SCALE, {type = '2d', readable = true})
+	G.CANVAS = love.graphics.newCanvas(w*G.CANV_SCALE, h*G.CANV_SCALE, {type = '2d', readable = true, format = 'srgba8'})
 	G.CANVAS:setFilter('linear', 'linear')
 end 
