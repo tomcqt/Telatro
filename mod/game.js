@@ -1,7 +1,7 @@
 var Module;
 
 // DEBUG MODE FLAG
-const DEBUG_MODE = true; // (set to false before pushing)
+const DEBUG_MODE = false; // (set to false before pushing)
 
 if (typeof Module === "undefined")
   Module = eval(
