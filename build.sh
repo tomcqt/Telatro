@@ -9,6 +9,7 @@ cp -r *.lua src
 cp -r version.jkr src
 echo "please wait. now compiling to js."
 npx love.js src bin -t Telatro -m 1149289489 -s ASSERTIONS=1 -c -v
+cp -f bin/game.js bin/game_gen.js
 cp -fr mod/* bin
 rm -r src
 echo "Built!"

@@ -175,7 +175,7 @@ end
 
 function love.mousepressed(x, y, button, touch)
     G.CONTROLLER:set_HID_flags(touch and 'touch' or 'mouse')
-    if button == 1 then 
+    if button == 1 then
 		G.CONTROLLER:queue_L_cursor_press(x, y)
 	end
 	if button == 2 then
