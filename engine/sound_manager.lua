@@ -30,7 +30,7 @@ for _, filename in ipairs(sound_files) do
             s.sound:setVolume(0)
             -- love.audio.play(s.sound)
             s.sound:play() -- fix for love.js
-            -- s.sound:stop()
+            s.sound:stop()
         end
     end
 end
@@ -75,7 +75,7 @@ function STOP_AUDIO()
     for _, source in pairs(SOURCES) do
         for _, s in pairs(source) do
             if s.sound:isPlaying() then
-                -- s.sound:stop()
+                s.sound:stop()
             end
         end
     end
@@ -100,7 +100,7 @@ function SET_SFX(s, args)
       local sound_vol = s.original_volume*(args.sound_settings.volume/100.0)*(args.sound_settings.game_sounds_volume/100.0)
       if s.created_on_state == 13 then sound_vol = sound_vol*args.splash_vol end
       if sound_vol <= 0 then
-        -- s.sound:stop()
+        s.sound:stop()
       else
         s.sound:setVolume(sound_vol)
       end
@@ -140,7 +140,7 @@ function SET_SFX(s, args)
     for k, v in pairs(SOURCES) do
         if string.find(k,'music') then 
             for i, s in ipairs(v) do
-                -- s.sound:stop()
+                s.sound:stop()
             end
             SOURCES[k] = {}
             args.per = 0.7
