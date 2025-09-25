@@ -3,6 +3,11 @@ var Module;
 // DEBUG MODE FLAG
 const DEBUG_MODE = false; // (set to false before pushing)
 
+let a = () => {
+  DEBUG_MODE ? console.log("Debug mode enabled!") : null;
+};
+a();
+
 if (typeof Module === "undefined")
   Module = eval(
     "(function() { try { return Module || {} } catch(e) { return {} } })()"
@@ -44,6 +49,7 @@ Module.expectedDataFileDownloads++;
         "warning: you defined Module.locateFilePackage, that has been renamed to Module.locateFile (using your locateFilePackage for now)"
       );
     }
+
     // var REMOTE_PACKAGE_NAME =
     //   typeof Module["locateFile"] === "function"
     //     ? Module["locateFile"](REMOTE_PACKAGE_BASE)
