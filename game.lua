@@ -9,6 +9,7 @@ function Game:init()
 end
 
 function Game:start_up()
+    print("Starting up!")
     --Load the settings file
     local settings = get_compressed('settings.jkr')
     local settings_ver = nil
@@ -211,6 +212,8 @@ function Game:start_up()
     boot_timer('prep stage', 'splash prep',1)
     self:splash_screen()
     boot_timer('splash prep', 'end',1)
+
+    print("Started up.")
 end
 
 function Game:init_item_prototypes()

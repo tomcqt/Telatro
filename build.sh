@@ -12,4 +12,8 @@ npx love.js src bin -t Telatro -m 1149289489 -s ASSERTIONS=1 -c -v
 cp -f bin/game.js bin/game_gen.js
 cp -fr mod/* bin
 rm -r src
+echo "Running scripts..."
+cd bin
+echo "Executing setup_loadPackage.py"
+python3 scripts/setup_loadPackage.py
 echo "Built!"
