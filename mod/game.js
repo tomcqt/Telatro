@@ -1,7 +1,7 @@
 var Module;
 
 // DEBUG MODE FLAG
-const DEBUG_MODE = false;
+const DEBUG_MODE = true;
 let a = () => {
   DEBUG_MODE ? console.log("Debug mode enabled!") : null;
 };
@@ -14,7 +14,7 @@ if (typeof Module === "undefined")
 
 if (!Module.expectedDataFileDownloads) {
   Module.expectedDataFileDownloads = 0;
-  Module.finishedDataFileDownloads = 0;
+  // Module.finishedDataFileDownloads = 0;
 }
 Module.expectedDataFileDownloads++;
 (function () {
@@ -391,6 +391,6 @@ Module.expectedDataFileDownloads++;
       Module["preRun"].push(runWithFS); // FS is not initialized yet, wait for it
     }
   };
-  // ignore placeholder (and error) its needed so thta it doesnt crash when updating
+  // ignore placeholder (and error) its needed so that it doesnt crash after updating the lua code (gets replaced by setup_loadPackage.py in build.sh)
   /*loadpackage*/
 })();
