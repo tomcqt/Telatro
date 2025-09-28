@@ -4106,6 +4106,8 @@ return {
             s_12={
                 "Let's move on to",
                 "the {C:attention}next round{}.",
+                "Have fun and thanks for using",
+                "Telatro!",
             },
             s_2={
                 "Try buying this",
