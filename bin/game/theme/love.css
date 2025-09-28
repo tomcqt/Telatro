@@ -67,3 +67,7 @@ button {
   color: #fff;
   font-size: 2rem;
 }
+
+#fullscreenToggleButton:fullscreen {
+  display: none;
+}
