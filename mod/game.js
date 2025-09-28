@@ -7,6 +7,18 @@ let a = () => {
 };
 a();
 
+// silly funny progress bar
+function asciiProgressBar(current, total, length = 30) {
+  if (total === 0) {
+    return "[Error: total is zero]";
+  }
+  const proportion = current / total;
+  const filledLength = Math.round(length * proportion);
+  const bar = "#".repeat(filledLength) + "-".repeat(length - filledLength);
+  const percent = (proportion * 100).toFixed(1);
+  return `[${bar}] ${percent}%`;
+}
+
 if (typeof Module === "undefined")
   Module = eval(
     "(function() { try { return Module || {} } catch(e) { return {} } })()"
@@ -95,7 +107,11 @@ Module.expectedDataFileDownloads++;
           total = Math.ceil((total * Module.expectedDataFileDownloads) / num);
           if (Module["setStatus"])
             Module["setStatus"](
-              "Downloading data... (" + loaded + "/" + total + ")"
+              // "Downloading data... (" + loaded + "/" + total + ")"
+              `Downloading data... ${asciiProgressBar(
+                loaded,
+                total
+              )} (${loaded}B/${total}B)`
             );
         } else if (!Module.dataFileDownloads) {
           if (Module["setStatus"]) Module["setStatus"]("Downloading data...");
