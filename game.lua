@@ -1710,7 +1710,7 @@ function Game:main_menu(change_context) --True if main menu is accessed from the
     UIBox{
         definition = 
         {n=G.UIT.ROOT, config={align = "cm", colour = G.C.UI.TRANSPARENT_DARK}, nodes={
-            {n=G.UIT.T, config={text = 'Balatro v'..G.VERSION..'\nTelatro v'..G.TELATRO..'\nlove.js v11.4.1', scale = 0.3, colour = G.C.UI.TEXT_LIGHT}}
+            {n=G.UIT.T, config={text = 'Balatro v'..G.VERSION..'\nTelatro v'..G.TELATRO..'\nlove.js v11.4.1\nEmscripten v4.0.15\nLÖVE v11.5', scale = 0.3, colour = G.C.UI.TEXT_LIGHT}}
         }}, 
         config = {align="tri", offset = {x=0,y=0}, major = G.ROOM_ATTACH, bond = 'Weak'}
     }
