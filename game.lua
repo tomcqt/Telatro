@@ -2160,6 +2160,7 @@ function Game:start_run(args)
         self.GAME.round_resets.reroll_cost = self.GAME.base_reroll_cost
         self.GAME.current_round.reroll_cost = self.GAME.base_reroll_cost
     end
+    -- print("passed 1")
 
     G.GAME.chips_text = ''
 
@@ -2180,13 +2181,14 @@ function Game:start_run(args)
     if not saveTable then
         self.GAME.round_resets.blind_choices.Boss = get_new_boss()
         self.GAME.current_round.voucher = G.SETTINGS.tutorial_progress and G.SETTINGS.tutorial_progress.forced_voucher or get_next_voucher_key()
-        self.GAME.round_resets.blind_tags.Small = G.SETTINGS.tutorial_progress and G.SETTINGS.tutorial_progress.forced_tags and G.SETTINGS.tutorial_progress.forced_tags[1] or get_next_tag_key()
+        self.GAME.round_resets.blind_tags.Small = G.SETTINGS.tutorial_progress and G.SETTINGS.tutorial_progress.forced_tags and G.SETTINGS.tutorial_progress.forced_tags[1] or get_next_tag_key() 
         self.GAME.round_resets.blind_tags.Big = G.SETTINGS.tutorial_progress and G.SETTINGS.tutorial_progress.forced_tags and G.SETTINGS.tutorial_progress.forced_tags[2] or get_next_tag_key()
     else
         if self.GAME.round_resets.blind and self.GAME.round_resets.blind.key then 
             self.GAME.round_resets.blind = G.P_BLINDS[self.GAME.round_resets.blind.key]
         end
     end
+
     G.CONTROLLER.locks.load = true
     G.E_MANAGER:add_event(Event({
         no_delete = true,
@@ -2199,6 +2201,7 @@ function Game:start_run(args)
           return true
         end
       }))
+
 
     if saveTable and saveTable.ACTION then
         G.E_MANAGER:add_event(Event({delay = 0.5, trigger = 'after', blocking = false,blockable = false,func = (function() 
@@ -2234,6 +2237,7 @@ function Game:start_run(args)
         consumeable_W = 2.3*G.CARD_W,
         consumeable_H = 0.95*G.CARD_H
     }
+    -- print("passed 4")
 
 
     self.consumeables = CardArea(
@@ -2268,6 +2272,7 @@ function Game:start_run(args)
     G.playing_cards = {}
 
     set_screen_positions()
+    -- print('passed 5')
 
     G.SPLASH_BACK = Sprite(-30, -6, G.ROOM.T.w+60, G.ROOM.T.h+12, G.ASSET_ATLAS["ui_1"], {x = 2, y = 0})
     G.SPLASH_BACK:set_alignment({
@@ -2308,6 +2313,7 @@ function Game:start_run(args)
             G.TIMERS.BACKGROUND = G.TIMERS.BACKGROUND - 60*(G.ARGS.spin.eased - G.ARGS.spin.amount)*_dt
         end)
     }))
+    -- print('passed 6')
 
     if saveTable then 
         local cardAreas = saveTable.cardAreas
@@ -2378,6 +2384,7 @@ function Game:start_run(args)
 
         self.GAME.starting_deck_size = #G.playing_cards
     end
+    -- print('passed 7')
 
     delay(0.5)
 
@@ -2419,6 +2426,7 @@ function Game:start_run(args)
         blind_chips = self.HUD_blind:get_UIE_by_ID('HUD_blind_count'),
         blind_spacer = self.HUD:get_UIE_by_ID('blind_spacer')
     }
+    -- print('passed 8')
 
     check_and_set_high_score('most_money', G.GAME.dollars)
 
@@ -2447,7 +2455,7 @@ function Game:start_run(args)
             return true
         end)
       }))
-    
+    print("passed all!") -- we want to get to here
 end
 
 function Game:update(dt)

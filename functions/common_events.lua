@@ -1912,13 +1912,28 @@ function get_next_voucher_key(_from_tag)
 end
 
 function get_next_tag_key(append)
+    -- print(G.ARGS.TEMP_POOL)
     if G.FORCE_TAG then return G.FORCE_TAG end
     local _pool, _pool_key = get_current_pool('Tag', nil, nil, append)
+    -- _pool is only 8 hex digits instead of 10, i think that might be the problem
     local _tag = pseudorandom_element(_pool, pseudoseed(_pool_key))
     local it = 1
+    -- print(">>> _pool_key:", _pool_key)
+    -- print(">>> _pool size:", type(_pool) == "table" and #_pool or "not an array")
+
+    -- if type(_pool) == "table" then
+    --     for k, v in pairs(_pool) do
+    --         print("  ", k, v)
+    --     end
+    -- else
+    --     print("_pool is not a table!")
+    -- end
+
+    -- it gets stuck in this loop right here
     while _tag == 'UNAVAILABLE' do
         it = it + 1
         _tag = pseudorandom_element(_pool, pseudoseed(_pool_key..'_resample'..it))
+        print(it)
     end
 
     return _tag

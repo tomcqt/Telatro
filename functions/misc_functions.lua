@@ -207,7 +207,7 @@ function SWAP(t, i, j)
 end
 
 function pseudoshuffle(list, seed)
-  if seed then math.randomseed(seed) end
+  if seed then math.randomseed(seed * 2147483647) end
 
   if list[1] and list[1].sort_id then
     table.sort(list, function (a, b) return (a.sort_id or 1) < (b.sort_id or 2) end)
@@ -254,7 +254,7 @@ function get_first_legendary(_key)
 end
 
 function pseudorandom_element(_t, seed)
-  if seed then math.randomseed(seed) end
+  if seed then math.randomseed(seed * 2147483647) end
   local keys = {}
   for k, v in pairs(_t) do
       keys[#keys+1] = {k = k,v = v}
@@ -271,7 +271,7 @@ function pseudorandom_element(_t, seed)
 end
 
 function random_string(length, seed)
-  if seed then math.randomseed(seed) end
+  if seed then math.randomseed(seed * 2147483647) end
   local ret = ''
   for i = 1, length do
     ret = ret..string.char(math.random() > 0.7 and math.random(string.byte('1'),string.byte('9')) or (math.random() > 0.45 and math.random(string.byte('A'),string.byte('N')) or math.random(string.byte('P'),string.byte('Z'))))
@@ -317,7 +317,7 @@ end
 
 function pseudorandom(seed, min, max)
   if type(seed) == 'string' then seed = pseudoseed(seed) end
-  math.randomseed(seed)
+  math.randomseed(seed * 2147483647)
   if min and max then return math.random(min, max)
   else return math.random() end
 end
