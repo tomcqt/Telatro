@@ -4106,8 +4106,6 @@ return {
             s_12={
                 "Let's move on to",
                 "the {C:attention}next round{}.",
-                "Have fun and thanks for using",
-                "Telatro!",
             },
             s_2={
                 "Try buying this",
@@ -4196,6 +4194,10 @@ return {
                 "the {C:tarot}Tarot{} card into the {C:attention}'USE'{}",
                 "area to enhance them!",
             },
+            tel={
+                'Thank you for using Telatro, and',
+                'have fun playing!',
+            }
         },
         v_dictionary={
             a_chips="+#1#",

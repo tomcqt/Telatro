@@ -13,7 +13,7 @@
     <link rel="stylesheet" type="text/css" href="theme/love.css" />
   </head>
   <body>
-    <div>
+    <div id="fullscreenDiv">
       <button onclick="load();" id="loaderbutton">
         Click anywhere to download & start. (needed for audio functionality)
       </button>
@@ -137,7 +137,7 @@
             document.getElementById("header1").innerHTML =
               "<p>" + statusText.join("</p><p>") + "</p>";
           } else if (Module.remainingDependencies === 0) {
-            // document.getElementById("loadingCanvas").style.display = "none";
+            document.getElementById("loadingCanvas").style.display = "none";
             document.getElementById("canvas").style.visibility = "visible";
             document.getElementById("header1").remove();
           }

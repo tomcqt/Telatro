@@ -1482,6 +1482,11 @@ G.FUNCS.tutorial_part = function(_part)
                     empress,
                     G.hand
                 },
+                step = step,
+            })
+            step = tutorial_info({
+                text_key = 'tel',
+                attach = {major = G.HUD, type = 'cm', offset = {x = 0, y = -2}},
                 no_button = true,
                 button_listen = 'use_card',
                 snap_to = function() return G.hand.cards[1] end,
