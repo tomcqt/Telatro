@@ -1,7 +1,7 @@
 var Module;
 
 // DEBUG MODE FLAG
-const DEBUG_MODE = true;
+const DEBUG_MODE = false;
 let a = () => {
   DEBUG_MODE ? console.log("Debug mode enabled!") : null;
 };
