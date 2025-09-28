@@ -155,8 +155,10 @@
                   "/" +
                   this.totalDependencies +
                   " " +
-                  ((this.totalDependencies - left) / this.totalDependencies) *
-                    100 +
+                  parseInt(
+                    ((this.totalDependencies - left) / this.totalDependencies) *
+                      100
+                  ) +
                   "%)"
               : "All downloads complete."
           );
