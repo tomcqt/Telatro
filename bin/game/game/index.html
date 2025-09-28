@@ -128,10 +128,11 @@
 
         setStatus: function (text) {
           if (text) {
+            const max = 26;
             // console.log(text);
             statusText.push(text);
-            if (statusText.length >= 25) {
-              statusText = statusText.slice(statusText.length - 25);
+            if (statusText.length >= max) {
+              statusText = statusText.slice(statusText.length - max);
             }
             document.getElementById("header1").innerHTML =
               "<p>" + statusText.join("</p><p>") + "</p>";
