@@ -15,7 +15,7 @@ body {
 }
 
 p {
-  font-family: balatro;
+  /* font-family: balatro; */
   color: #fff;
 }
 
@@ -35,6 +35,7 @@ p {
   position: absolute;
   top: 0;
   left: 0;
+  font-family: monospace;
 }
 
 /* the canvas *must not* have any border or padding, or mouse coords will be wrong */

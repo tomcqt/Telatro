@@ -110,7 +110,8 @@ Module.expectedDataFileDownloads++;
               // "Downloading data... (" + loaded + "/" + total + ")"
               `Downloading data... ${asciiProgressBar(
                 loaded,
-                total
+                total,
+                50
               )} (${loaded}B/${total}B)`
             );
         } else if (!Module.dataFileDownloads) {
