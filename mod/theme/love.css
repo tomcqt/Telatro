@@ -15,7 +15,7 @@ body {
 }
 
 p {
-  font-family: monospace;
+  font-family: balatro;
   color: #fff;
 }
 
@@ -50,4 +50,19 @@ p {
   left: 0;
   padding: 0;
   margin: 0;
+}
+
+button {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 0;
+  margin: 0;
+  width: 100vw;
+  height: 100vh;
+  border: 0px none;
+  background: #2b2b2b;
+  font-family: "balatro";
+  color: #fff;
+  font-size: 2rem;
 }

@@ -7,62 +7,32 @@
       name="viewport"
       content="width=device-width, initial-scale=1, shrink-to-fit=no, minimum-scale=1, maximum-scale=1"
     />
-    <title>Telatro</title>
-
-    <!-- Primary Meta Tags -->
-    <!-- <title>Play Telatro</title> -->
-    <meta name="title" content="Play Telatro" />
-    <meta
-      name="description"
-      content="Balatro, but in your web browser! Simply open the page and press play."
-    />
-
-    <!-- Open Graph / Facebook -->
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://telatro.tomcat.sh/" />
-    <meta property="og:title" content="Play Telatro" />
-    <meta
-      property="og:description"
-      content="Balatro, but in your web browser! Simply open the page and press play."
-    />
-    <meta property="og:image" content="theme/cover.png" />
-
-    <!-- X (Twitter) -->
-    <meta property="twitter:card" content="summary_large_image" />
-    <meta property="twitter:url" content="theme/cover.png" />
-    <meta property="twitter:title" content="Play Telatro" />
-    <meta
-      property="twitter:description"
-      content="Balatro, but in your web browser! Simply open the page and press play."
-    />
-    <meta property="twitter:image" content="theme/cover.png" />
-
-    <!-- Meta Tags Generated with https://metatags.io -->
+    <title>Telatro (Idle)</title>
 
     <!-- Load custom style sheet -->
     <link rel="stylesheet" type="text/css" href="theme/love.css" />
   </head>
   <body>
-    <center>
-      <div>
-        <div id="header0">
-          <h1>Telatro Launcher</h1>
-          <button onclick="load();">Start game</button>
-        </div>
-        <canvas
-          id="loadingCanvas"
-          oncontextmenu="event.preventDefault()"
-          width="800"
-          height="600"
-          display="none"
-        ></canvas>
-        <canvas
-          id="canvas"
-          oncontextmenu="event.preventDefault()"
-          display="none"
-        ></canvas>
+    <div>
+      <button onclick="load();" id="loaderbutton">
+        Click anywhere to launch. (needed for audio functionality)
+      </button>
+      <div id="header1">
+        <!-- <button onclick="load();">Start game</button> -->
       </div>
-    </center>
+      <canvas
+        id="loadingCanvas"
+        oncontextmenu="event.preventDefault()"
+        width="800"
+        height="600"
+        display="none"
+      ></canvas>
+      <canvas
+        id="canvas"
+        oncontextmenu="event.preventDefault()"
+        display="none"
+      ></canvas>
+    </div>
 
     <script type="text/javascript">
       function goFullScreen() {
@@ -132,6 +102,8 @@
         false
       );
 
+      let statusText = ["Telatro is loading..."];
+
       var Module = {
         arguments: ["./"],
         INITIAL_MEMORY: 1149289489,
@@ -153,15 +125,23 @@
 
           return canvas;
         })(),
+
         setStatus: function (text) {
           if (text) {
-            document.getElementById("header0").innerHTML =
-              "<h1>" + text + "</h1>";
+            const max = 26;
+            // console.log(text);
+            statusText.push(text);
+            if (statusText.length >= max) {
+              statusText = statusText.slice(statusText.length - max);
+            }
+            document.getElementById("header1").innerHTML =
+              "<p>" + statusText.join("</p><p>") + "</p>";
           } else if (Module.remainingDependencies === 0) {
-            document.getElementById("loadingCanvas").style.display = "none";
+            // document.getElementById("loadingCanvas").style.display = "none";
             document.getElementById("canvas").style.visibility = "visible";
-            document.getElementById("header0").remove();
+            document.getElementById("header1").remove();
           }
+          console.log(text);
         },
         totalDependencies: 0,
         remainingDependencies: 0,
@@ -175,10 +155,8 @@
                   "/" +
                   this.totalDependencies +
                   " " +
-                  toString(
-                    ((this.totalDependencies - left) / this.totalDependencies) *
-                      100
-                  ) +
+                  ((this.totalDependencies - left) / this.totalDependencies) *
+                    100 +
                   "%)"
               : "All downloads complete."
           );
@@ -200,9 +178,15 @@
       function load() {
         applicationLoad(document.getElementById("data"));
         // document.getElementById("header0").remove();
+        document.getElementById("loaderbutton").remove();
       }
     </script>
     <script type="text/javascript" src="game.js"></script>
     <script async type="text/javascript" src="love.js" id="data"></script>
+    <!-- <script>
+      window.onload = () => {
+        load();
+      };
+    </script> -->
   </body>
 </html>
