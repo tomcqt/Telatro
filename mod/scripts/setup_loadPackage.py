@@ -1,3 +1,6 @@
+# fixes a crash after updating any of the lua files where the byte offsets are broken
+# allows game to launch without actually editing the file every time
+
 oldFile = open("game.js", "r").read()
 newFile = open("game_gen.js", "r").read()
 print("[setup_loadPackage] Loaded files.")

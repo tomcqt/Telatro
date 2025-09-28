@@ -2019,6 +2019,7 @@ function Game:init_game_object()
 end
 
 function Game:start_run(args)
+    print("Ran Game:start_run(args)!")
     args = args or {}
 
     local saveTable = args.savetext or nil
