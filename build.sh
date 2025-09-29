@@ -1,5 +1,8 @@
 echo "Building..."
 
+rm -rf bin
+mkdir bin
+
 mkdir src
 cp -r engine src
 cp -r functions src
@@ -24,6 +27,7 @@ python3 scripts/setup_loadPackage.py
 echo "Built!"
 
 echo "Setting up site..."
+mkdir game
 cp -fr * game
 rm -fr scripts
 rm -fr theme
