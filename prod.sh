@@ -1,8 +1,11 @@
 ./build.sh
+mkdir bin/game/scripts
+cp mod/scripts bin/game
 cd bin/game
 echo "Executing debugMode_disable.py"
 python3 scripts/debugMode_disable.py
 cd ../..
+rm -rf bin/game/scripts
 echo "Pushing to GitHub..."
 git add .
 git commit -m "Pushed to prod."
