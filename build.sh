@@ -31,4 +31,8 @@ rm game_gen.js game.data game.js index.html love.js love.wasm
 cd ..
 cp -fr site/* bin
 
+rm -rf bin/game/game
+rm bin/game/game_gen.js
+rm -rf bin/game/scripts
+
 echo "all done."
