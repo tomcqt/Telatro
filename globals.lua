@@ -165,7 +165,7 @@ function Game:set_globals()
         run_stake_stickers = false,
         rumble = self.F_RUMBLE,
         play_button_pos = 2,
-        GAMESPEED = 1,
+        GAMESPEED = 4,
         paused = false,
         SOUND = {
             volume = 50,
@@ -195,7 +195,7 @@ function Game:set_globals()
         GRAPHICS = {
             texture_scaling = 2,
             shadows = 'On',
-            crt = 70,
+            crt = 20,
             bloom = 1
         },
     }
