@@ -29,6 +29,6 @@ rm -fr scripts
 rm -fr theme
 rm game_gen.js game.data game.js index.html love.js love.wasm
 cd ..
-cp site/* bin
+cp -fr site/* bin
 
 echo "all done."

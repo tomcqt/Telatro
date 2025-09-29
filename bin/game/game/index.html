@@ -7,16 +7,18 @@
       name="viewport"
       content="width=device-width, initial-scale=1, shrink-to-fit=no, minimum-scale=1, maximum-scale=1"
     />
-    <title>Telatro (Idle)</title>
+    <title>Telatro — Idle</title>
 
     <!-- Load custom style sheet -->
     <link rel="stylesheet" type="text/css" href="theme/love.css" />
+
+    <link rel="icon" type="image/png" href="../theme/icon.png" />
+    <!-- icon from the main site -->
   </head>
   <body>
     <div id="fullscreenDiv">
-      <button onclick="load();" id="loaderbutton">
-        Click anywhere to download & start. (needed for audio functionality)
-      </button>
+      <div id="splash"></div>
+      <button onclick="load();" id="loaderbutton">click to allow audio</button>
       <div id="header1">
         <!-- <button onclick="load();">Start game</button> -->
       </div>
@@ -181,7 +183,12 @@
         applicationLoad(document.getElementById("data"));
         // document.getElementById("header0").remove();
         document.getElementById("loaderbutton").remove();
+        document.getElementById("splash").remove();
       }
+
+      setTimeout(() => {
+        document.getElementById("splash").style.opacity = 0;
+      }, 1000);
     </script>
     <script type="text/javascript" src="game.js"></script>
     <script async type="text/javascript" src="love.js" id="data"></script>

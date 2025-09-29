@@ -67,3 +67,14 @@ button {
   color: #fff;
   font-size: 2rem;
 }
+
+#splash {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: url("splash.png") no-repeat center center / cover;
+  transition: opacity 1s ease-in-out;
+  z-index: 9999; /* sits on top of everything */
+}
