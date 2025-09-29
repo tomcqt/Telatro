@@ -3,7 +3,7 @@ VERSION = VERSION..'-FULL'
 --check_version
 
 -- Add Telatro Version Number
-TELATRO_VERSION = "1.3a"
+TELATRO_VERSION = "1.3b"
 
 --Globals
 
