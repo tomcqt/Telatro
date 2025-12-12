@@ -238,14 +238,18 @@ function generate_starting_seed()
       local extra_num = 0
       while not seed_found do
         extra_num = extra_num + 0.561892350821
+        -- extra_num = extra_num + 56189230821
         seed_found = random_string(8, extra_num + G.CONTROLLER.cursor_hover.T.x*0.33411983 + G.CONTROLLER.cursor_hover.T.y*0.874146 + 0.412311010*G.CONTROLLER.cursor_hover.time)
+        seed_found = random_string(8, extra_num + love.timer.getTime( ))
         if not r_leg[get_first_legendary(seed_found)] then seed_found = nil end
       end
       return seed_found
     end
   end
 
-  return random_string(8, G.CONTROLLER.cursor_hover.T.x*0.33411983 + G.CONTROLLER.cursor_hover.T.y*0.874146 + 0.412311010*G.CONTROLLER.cursor_hover.time)
+  print(math.floor(love.timer.getTime()))
+
+  return random_string(8, math.floor(love.timer.getTime( )))
 end
 
 function get_first_legendary(_key)
@@ -271,11 +275,18 @@ function pseudorandom_element(_t, seed)
 end
 
 function random_string(length, seed)
-  if seed then math.randomseed(seed * 2147483647) end
+  print("Input seed: "..seed)
+  -- if seed then math.randomseed(seed * 2147483647) end
+  -- custom randomness
+  print(love.timer.getTime() * 1000 % 255)
+  for i = 1, love.timer.getTime() * 1000 % 255 do
+    math.random() -- because love.js random is broken af
+  end
   local ret = ''
   for i = 1, length do
     ret = ret..string.char(math.random() > 0.7 and math.random(string.byte('1'),string.byte('9')) or (math.random() > 0.45 and math.random(string.byte('A'),string.byte('N')) or math.random(string.byte('P'),string.byte('Z'))))
   end
+  print("Generated: "..string.upper(ret))
   return string.upper(ret)
 end
 

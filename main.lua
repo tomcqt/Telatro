@@ -28,7 +28,7 @@ require "engine/particles"
 require "engine/text"
 require "challenges"
 
-math.randomseed( G.SEED )
+math.randomseed( G.SEED * 1239357157313485345834581 ) -- random number multiplication because idk fuck you
 
 function love.run()
 	if love.load then love.load(love.arg.parseGameArguments(arg), arg) end

@@ -39,6 +39,7 @@ function Game:start_up()
     end
     self.SETTINGS.version = settings_ver or G.VERSION
     self.SETTINGS.paused = nil
+    self.SETTINGS.tutorial_complete = G.F_SKIP_TUTORIAL -- fix tutorial something something idk
 
     local new_colour_proto = self.C["SO_"..(self.SETTINGS.colourblind_option and 2 or 1)]
     self.C.SUITS.Hearts = new_colour_proto.Hearts
@@ -1531,7 +1532,8 @@ function Game:main_menu(change_context) --True if main menu is accessed from the
     self:prep_stage(G.STAGES.MAIN_MENU, G.STATES.MENU, true)
     self.GAME.selected_back = Back(G.P_CENTERS.b_red)
 
-    if (not G.SETTINGS.tutorial_complete) and G.SETTINGS.tutorial_progress.completed_parts['big_blind'] then G.SETTINGS.tutorial_complete = true end
+    -- this line got updated so that you can actually play the game if the tutorial is skipped
+    if ((not G.SETTINGS.tutorial_complete) and G.SETTINGS.tutorial_progress.completed_parts['big_blind']) or G.F_SKIP_TUTORIAL then G.SETTINGS.tutorial_complete = true end
 
     G.FUNCS.change_shadows{to_key = G.SETTINGS.GRAPHICS.shadows == 'On' and 1 or 2}
 
@@ -2166,8 +2168,12 @@ function Game:start_run(args)
 
     if not saveTable then
         if args.seed then self.GAME.seeded = true end
-        self.GAME.pseudorandom.seed = args.seed or (not (G.SETTINGS.tutorial_complete or G.SETTINGS.tutorial_progress.completed_parts['big_blind']) and "TUTORIAL") or generate_starting_seed()
+        -- also got updated here to work properly
+        self.GAME.pseudorandom.seed = generate_starting_seed()
+        -- self.GAME.pseudorandom.seed = args.seed or (not (G.SETTINGS.tutorial_complete or G.SETTINGS.tutorial_progress.completed_parts['big_blind']) and "TUTORIAL" and (not G.F_SKIP_TUTORIAL)) or generate_starting_seed()
     end
+
+    print("Generated seed: "..self.GAME.pseudorandom.seed)
 
     for k, v in pairs(self.GAME.pseudorandom) do if v == 0 then self.GAME.pseudorandom[k] = pseudohash(k..self.GAME.pseudorandom.seed) end end
     self.GAME.pseudorandom.hashed_seed = pseudohash(self.GAME.pseudorandom.seed)
@@ -2180,9 +2186,13 @@ function Game:start_run(args)
 
     if not saveTable then
         self.GAME.round_resets.blind_choices.Boss = get_new_boss()
-        self.GAME.current_round.voucher = G.SETTINGS.tutorial_progress and G.SETTINGS.tutorial_progress.forced_voucher or get_next_voucher_key()
-        self.GAME.round_resets.blind_tags.Small = G.SETTINGS.tutorial_progress and G.SETTINGS.tutorial_progress.forced_tags and G.SETTINGS.tutorial_progress.forced_tags[1] or get_next_tag_key() 
-        self.GAME.round_resets.blind_tags.Big = G.SETTINGS.tutorial_progress and G.SETTINGS.tutorial_progress.forced_tags and G.SETTINGS.tutorial_progress.forced_tags[2] or get_next_tag_key()
+        -- i hate this dang tutorial
+        self.GAME.current_round.voucher = get_next_voucher_key()
+        self.GAME.round_resets.blind_tags.Small = get_next_tag_key()
+        self.GAME.round_resets.blind_tags.Big = get_next_tag_key()
+        -- self.GAME.current_round.voucher = G.SETTINGS.tutorial_progress and G.SETTINGS.tutorial_progress.forced_voucher and (not G.F_SKIP_TUTORIAL) or get_next_voucher_key()
+        -- self.GAME.round_resets.blind_tags.Small = G.SETTINGS.tutorial_progress and G.SETTINGS.tutorial_progress.forced_tags and G.SETTINGS.tutorial_progress.forced_tags[1] and (not G.F_SKIP_TUTORIAL) or get_next_tag_key() 
+        -- self.GAME.round_resets.blind_tags.Big = G.SETTINGS.tutorial_progress and G.SETTINGS.tutorial_progress.forced_tags and G.SETTINGS.tutorial_progress.forced_tags[2] and (not G.F_SKIP_TUTORIAL) or get_next_tag_key()
     else
         if self.GAME.round_resets.blind and self.GAME.round_resets.blind.key then 
             self.GAME.round_resets.blind = G.P_BLINDS[self.GAME.round_resets.blind.key]
