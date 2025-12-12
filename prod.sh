@@ -1,6 +1,6 @@
 ./build.sh
 mkdir bin/game/scripts
-cp mod/scripts bin/game
+cp -r mod/scripts bin/game
 cd bin/game
 echo "Executing debugMode_disable.py"
 python3 scripts/debugMode_disable.py
