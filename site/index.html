@@ -128,24 +128,28 @@
     <link rel="icon" href="theme/icon.png" type="image/png" />
   </head>
   <body>
-    <div class="shader-bg">
-      <iframe
-        src="https://www.shadertoy.com/embed/XXtBRr?gui=false&paused=false&muted=true"
-        frameborder="0"
-        allowfullscreen
-      >
-      </iframe>
-      <div class="shader-overlay"></div>
-    </div>
+    <div class="shader-bg"></div>
 
     <div class="launcher">
       <div class="logo"><img src="theme/icon.png" alt="Telatro Icon" /></div>
-      <h1>Telatro v1.3d</h1>
+      <h1>Telatro v1.4</h1>
       <p>
         A full web port of the hit gambling game Balatro. Ad-free, tracker-free,
         and embeddable.
       </p>
       <button class="btn" onclick="location.href='game/'">Launch</button>
     </div>
+    <script src="balatroBackground.js"></script>
+    <script>
+      const instance = new BalatroShader({
+        container: ".shader-bg",
+        colours: { c1: "#DE443B", c2: "#006BB4", c3: "#162325" },
+        speed: 1.4,
+        contrast: 2,
+        spinAmount: 0.5,
+        pixelSizeFac: 400,
+        spinEase: 0.5,
+      });
+    </script>
   </body>
 </html>
