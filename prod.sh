@@ -1,4 +1,4 @@
-./build.sh
+node build.js
 mkdir bin/game/scripts
 cp -r mod/scripts bin/game
 cd bin/game
