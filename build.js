@@ -63,7 +63,11 @@ console.log("[setup_loadPackage] Loaded files.");
 
 const splitParts = newFile.split("loadPackage");
 if (splitParts.length > 2) {
-  const stolenLoadPackage = "loadPackage" + splitParts[2].split("\n")[0];
+  // love.js on Windows embeds "\\path\\file.lua"; Emscripten FS needs "/path/file.lua"
+  const stolenLoadPackage = ("loadPackage" + splitParts[2].split("\n")[0]).replace(
+    /\\+/g,
+    "/"
+  );
   console.log("[setup_loadPackage] found data");
   console.log("[setup_loadPackage] grafting data");
   fs.writeFileSync(gameJsPath, oldFile.replace("/*loadpackage*/", stolenLoadPackage));
