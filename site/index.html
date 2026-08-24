@@ -55,7 +55,7 @@
         border-radius: 20px;
         box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
         text-align: center;
-        width: 320px;
+        width: 340px;
         animation: fadeIn 0.5s ease;
       }
       .logo {
@@ -90,11 +90,58 @@
         border-radius: 12px;
         cursor: pointer;
         font-size: 16px;
-        transition: transform 0.2s, box-shadow 0.2s;
+        transition: transform 0.2s, box-shadow 0.2s, opacity 0.2s;
       }
-      .btn:hover {
+      .btn:hover:not(:disabled) {
         transform: translateY(-2px);
         box-shadow: 0 8px 18px rgba(124, 92, 255, 0.3);
+      }
+      .btn:disabled {
+        opacity: 0.55;
+        cursor: wait;
+      }
+      .btn:focus-visible {
+        outline: 2px solid #e6eef8;
+        outline-offset: 3px;
+      }
+      .btn:active:not(:disabled) {
+        transform: translateY(0);
+      }
+
+      .btn-secondary {
+        background: transparent;
+        color: #e6eef8;
+        border: 1px solid rgba(230, 238, 248, 0.28);
+        padding: 10px 14px;
+        font-size: 13px;
+      }
+      .btn-secondary:hover:not(:disabled) {
+        box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
+        border-color: rgba(124, 92, 255, 0.55);
+      }
+
+      .actions {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        align-items: stretch;
+      }
+      .save-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      .status {
+        min-height: 1.2em;
+        margin: 14px 0 0;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .status[data-tone="ok"] {
+        color: #8fd6a8;
+      }
+      .status[data-tone="err"] {
+        color: #ff8f8f;
       }
 
       @keyframes fadeIn {
@@ -132,13 +179,33 @@
 
     <div class="launcher">
       <div class="logo"><img src="theme/icon.png" alt="Telatro Icon" /></div>
-      <h1>Telatro v1.4a</h1>
+      <h1>Telatro v1.5a</h1>
       <p>
         A full web port of the hit gambling game Balatro. Ad-free, tracker-free,
         and embeddable.
       </p>
-      <button class="btn" onclick="location.href='game/'">Launch</button>
+      <div class="actions">
+        <button class="btn" type="button" onclick="location.href='game/'">
+          Launch
+        </button>
+        <div class="save-row">
+          <button class="btn btn-secondary" type="button" id="exportSaves">
+            Export Saves
+          </button>
+          <button class="btn btn-secondary" type="button" id="importSaves">
+            Import Saves
+          </button>
+        </div>
+      </div>
+      <p class="status" id="saveStatus" aria-live="polite"></p>
+      <input
+        id="importInput"
+        type="file"
+        accept=".zip,application/zip,application/x-zip-compressed"
+        hidden
+      />
     </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
     <script src="balatroBackground.js"></script>
     <script>
       const instance = new BalatroShader({
@@ -150,6 +217,289 @@
         pixelSizeFac: 400,
         spinEase: 0.5,
       });
+    </script>
+    <script>
+      (function () {
+        const DB_NAME = "/home/web_user/love";
+        const DB_VERSION = 21;
+        const STORE_NAME = "FILE_DATA";
+        const MOUNT = "/home/web_user/love";
+        const FILE_MODE = 33206; // S_IFREG | 0666
+        const DIR_MODE = 16895; // S_IFDIR | 0777
+
+        const exportBtn = document.getElementById("exportSaves");
+        const importBtn = document.getElementById("importSaves");
+        const importInput = document.getElementById("importInput");
+        const statusEl = document.getElementById("saveStatus");
+
+        function setStatus(message, tone) {
+          statusEl.textContent = message || "";
+          if (tone) statusEl.dataset.tone = tone;
+          else delete statusEl.dataset.tone;
+        }
+
+        function setBusy(busy) {
+          exportBtn.disabled = busy;
+          importBtn.disabled = busy;
+        }
+
+        function openSaveDb() {
+          return new Promise(function (resolve, reject) {
+            if (!window.indexedDB) {
+              reject(new Error("IndexedDB is not available in this browser."));
+              return;
+            }
+            const req = indexedDB.open(DB_NAME, DB_VERSION);
+            req.onupgradeneeded = function (event) {
+              const db = event.target.result;
+              const tx = event.target.transaction;
+              let store;
+              if (db.objectStoreNames.contains(STORE_NAME)) {
+                store = tx.objectStore(STORE_NAME);
+              } else {
+                store = db.createObjectStore(STORE_NAME);
+              }
+              if (!store.indexNames.contains("timestamp")) {
+                store.createIndex("timestamp", "timestamp", { unique: false });
+              }
+            };
+            req.onsuccess = function () {
+              resolve(req.result);
+            };
+            req.onerror = function () {
+              reject(req.error || new Error("Failed to open save database."));
+            };
+          });
+        }
+
+        function readAllEntries(db) {
+          return new Promise(function (resolve, reject) {
+            if (!db.objectStoreNames.contains(STORE_NAME)) {
+              resolve([]);
+              return;
+            }
+            const tx = db.transaction([STORE_NAME], "readonly");
+            const store = tx.objectStore(STORE_NAME);
+            const req = store.openCursor();
+            const entries = [];
+            req.onsuccess = function () {
+              const cursor = req.result;
+              if (!cursor) return;
+              entries.push({ path: cursor.key, entry: cursor.value });
+              cursor.continue();
+            };
+            tx.oncomplete = function () {
+              resolve(entries);
+            };
+            tx.onerror = function () {
+              reject(tx.error || new Error("Failed to read saves."));
+            };
+          });
+        }
+
+        function toRelativePath(absPath) {
+          if (absPath === MOUNT) return "";
+          if (absPath.indexOf(MOUNT + "/") === 0) {
+            return absPath.slice(MOUNT.length + 1);
+          }
+          return absPath.replace(/^\//, "");
+        }
+
+        function toAbsolutePath(relPath) {
+          const clean = String(relPath || "")
+            .replace(/\\/g, "/")
+            .replace(/^\/+/, "")
+            .replace(/\/+$/, "");
+          return clean ? MOUNT + "/" + clean : MOUNT;
+        }
+
+        function isDirectoryMode(mode) {
+          return (mode & 61440) === 16384;
+        }
+
+        function ensureParentDirs(paths) {
+          const dirs = new Set();
+          paths.forEach(function (absPath) {
+            const parts = absPath.split("/");
+            // skip empty root pieces; rebuild parents under mount
+            let cur = "";
+            for (let i = 0; i < parts.length - 1; i++) {
+              if (!parts[i]) continue;
+              cur += "/" + parts[i];
+              if (cur === MOUNT || cur.indexOf(MOUNT + "/") === 0) {
+                dirs.add(cur);
+              }
+            }
+          });
+          return dirs;
+        }
+
+        function downloadBlob(blob, filename) {
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(function () {
+            URL.revokeObjectURL(url);
+          }, 1000);
+        }
+
+        async function exportSaves() {
+          if (typeof JSZip === "undefined") {
+            setStatus("Zip library failed to load.", "err");
+            return;
+          }
+          setBusy(true);
+          setStatus("Reading saves…");
+          let db;
+          try {
+            db = await openSaveDb();
+            const entries = await readAllEntries(db);
+            const files = entries.filter(function (item) {
+              return (
+                item.entry &&
+                item.entry.contents != null &&
+                !isDirectoryMode(item.entry.mode)
+              );
+            });
+            if (!files.length) {
+              setStatus("No save files found to export.", "err");
+              return;
+            }
+
+            const zip = new JSZip();
+            files.forEach(function (item) {
+              const rel = toRelativePath(item.path);
+              if (!rel) return;
+              const data =
+                item.entry.contents instanceof Uint8Array
+                  ? item.entry.contents
+                  : new Uint8Array(item.entry.contents);
+              zip.file(rel, data);
+            });
+
+            setStatus("Building zip…");
+            const blob = await zip.generateAsync({ type: "blob" });
+            const stamp = new Date().toISOString().slice(0, 10);
+            downloadBlob(blob, "telatro-saves-" + stamp + ".zip");
+            setStatus("Exported " + files.length + " file(s).", "ok");
+          } catch (err) {
+            console.error(err);
+            setStatus(err.message || "Export failed.", "err");
+          } finally {
+            if (db) db.close();
+            setBusy(false);
+          }
+        }
+
+        function writeEntries(db, entries) {
+          return new Promise(function (resolve, reject) {
+            const tx = db.transaction([STORE_NAME], "readwrite");
+            const store = tx.objectStore(STORE_NAME);
+            entries.forEach(function (item) {
+              store.put(item.entry, item.path);
+            });
+            tx.oncomplete = function () {
+              resolve();
+            };
+            tx.onerror = function () {
+              reject(tx.error || new Error("Failed to write saves."));
+            };
+          });
+        }
+
+        async function importSavesFromFile(file) {
+          if (typeof JSZip === "undefined") {
+            setStatus("Zip library failed to load.", "err");
+            return;
+          }
+          setBusy(true);
+          setStatus("Reading zip…");
+          let db;
+          try {
+            const zip = await JSZip.loadAsync(file);
+            const now = Date.now();
+            const fileEntries = [];
+
+            const names = Object.keys(zip.files);
+            for (let i = 0; i < names.length; i++) {
+              const name = names[i];
+              const zipEntry = zip.files[name];
+              if (!zipEntry || zipEntry.dir) continue;
+              const rel = name.replace(/\\/g, "/").replace(/^\/+/, "");
+              if (!rel || rel.endsWith("/")) continue;
+              // skip macOS junk / absolute escapes
+              if (rel.indexOf("__MACOSX/") === 0 || rel.indexOf("..") !== -1) {
+                continue;
+              }
+              const contents = await zipEntry.async("uint8array");
+              fileEntries.push({
+                path: toAbsolutePath(rel),
+                entry: {
+                  timestamp: now,
+                  mode: FILE_MODE,
+                  contents: contents,
+                },
+              });
+            }
+
+            if (!fileEntries.length) {
+              setStatus("Zip contained no save files.", "err");
+              return;
+            }
+
+            const dirSet = ensureParentDirs(
+              fileEntries.map(function (e) {
+                return e.path;
+              })
+            );
+            dirSet.add(MOUNT);
+
+            const all = [];
+            dirSet.forEach(function (dirPath) {
+              all.push({
+                path: dirPath,
+                entry: { timestamp: now, mode: DIR_MODE },
+              });
+            });
+            all.push.apply(all, fileEntries);
+
+            db = await openSaveDb();
+            setStatus("Writing " + fileEntries.length + " file(s)…");
+            await writeEntries(db, all);
+            setStatus(
+              "Imported " +
+                fileEntries.length +
+                " file(s). Launch the game to use them.",
+              "ok"
+            );
+          } catch (err) {
+            console.error(err);
+            setStatus(err.message || "Import failed.", "err");
+          } finally {
+            if (db) db.close();
+            setBusy(false);
+            importInput.value = "";
+          }
+        }
+
+        exportBtn.addEventListener("click", exportSaves);
+        importBtn.addEventListener("click", function () {
+          const ok = window.confirm(
+            "Import will overwrite any existing saves that share the same filenames. Continue?"
+          );
+          if (!ok) return;
+          importInput.click();
+        });
+        importInput.addEventListener("change", function () {
+          const file = importInput.files && importInput.files[0];
+          if (!file) return;
+          importSavesFromFile(file);
+        });
+      })();
     </script>
   </body>
 </html>
