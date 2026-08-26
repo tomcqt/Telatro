@@ -116,15 +116,6 @@
         arguments: ['./'],
         INITIAL_MEMORY: 1149289489,
         printErr: console.error.bind(console),
-        locateFile: function (path, _prefix) {
-          console.log(path, _prefix);
-          // if (path != "love.wasm") {
-          //   return path + '?v=1.5b';
-          // } else {
-          //   return path;
-          // }
-          return path + path != 'love.wasm' ? '?v=1.5b' : '';
-        },
         canvas: (function () {
           var canvas = document.getElementById('canvas');
 
