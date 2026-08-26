@@ -138,14 +138,27 @@
           if (text) {
             statusText.push(text);
             const header1 = document.getElementById('header1');
-            header1.innerHTML = '<p>' + statusText.join('</p><p>') + '</p>';
+            const log = document.createElement('p');
+            log.innerText = statusText.at(-1);
+            // console.log(log.getBoundingClientRect().top, window.innerHeight);
+            // console.log(header1.getBoundingClientRect().bottom);
+            // if (log.getBoundingClientRect().y > window.innerHeight) {
             while (
-              header1.scrollHeight > header1.clientHeight &&
-              statusText.length > 1
+              header1.getBoundingClientRect().bottom > window.innerHeight
             ) {
-              statusText.shift();
-              header1.innerHTML = '<p>' + statusText.join('</p><p>') + '</p>';
+              console.log('shifting');
+              // statusText.shift();
+              header1.children[0].remove();
             }
+            header1.appendChild(log);
+            // header1.innerHTML = '<p>' + statusText.join('</p><p>') + '</p>';
+            // while (
+            //   header1.scrollHeight > header1.clientHeight &&
+            //   statusText.length > 1
+            // ) {
+            //   statusText.shift();
+            //   header1.innerHTML = '<p>' + statusText.join('</p><p>') + '</p>';
+            // }
           } else if (Module.remainingDependencies === 0) {
             document.getElementById('loadingCanvas').style.display = 'none';
             document.getElementById('canvas').style.visibility = 'visible';
