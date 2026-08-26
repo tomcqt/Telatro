@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
@@ -17,13 +17,25 @@
         margin: 0;
         padding: 0;
       }
+      @font-face {
+        font-family: 'balatro';
+        src: url('theme/balatro.ttf');
+      }
       body {
-        height: 100vh;
+        min-height: 100vh;
         display: flex;
         align-items: center;
         justify-content: center;
-        font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI",
-          Roboto, "Helvetica Neue", Arial;
+        padding: 16px;
+        font-family:
+          Inter,
+          ui-sans-serif,
+          system-ui,
+          -apple-system,
+          'Segoe UI',
+          Roboto,
+          'Helvetica Neue',
+          Arial;
         /* background: url("theme/background.jpeg") no-repeat center center/cover; */
         color: #e6eef8;
       }
@@ -55,7 +67,7 @@
         border-radius: 20px;
         box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
         text-align: center;
-        width: 340px;
+        width: min(340px, 100%);
         animation: fadeIn 0.5s ease;
       }
       .logo {
@@ -72,7 +84,9 @@
         border-radius: 18px;
       }
       h1 {
-        font-size: 24px;
+        font-family: balatro, inherit;
+        font-size: 28px;
+        letter-spacing: 0.5px;
         margin-bottom: 6px;
       }
       p {
@@ -90,7 +104,10 @@
         border-radius: 12px;
         cursor: pointer;
         font-size: 16px;
-        transition: transform 0.2s, box-shadow 0.2s, opacity 0.2s;
+        transition:
+          transform 0.2s,
+          box-shadow 0.2s,
+          opacity 0.2s;
       }
       .btn:hover:not(:disabled) {
         transform: translateY(-2px);
@@ -137,11 +154,26 @@
         font-size: 12px;
         color: var(--muted);
       }
-      .status[data-tone="ok"] {
+      .status[data-tone='ok'] {
         color: #8fd6a8;
       }
-      .status[data-tone="err"] {
+      .status[data-tone='err'] {
         color: #ff8f8f;
+      }
+
+      .credits {
+        margin-top: 22px;
+        font-size: 11px;
+        color: var(--muted);
+      }
+      .credits a {
+        color: var(--muted);
+        text-decoration: none;
+        border-bottom: 1px solid rgba(152, 160, 179, 0.4);
+      }
+      .credits a:hover {
+        color: #e6eef8;
+        border-color: var(--accent);
       }
 
       @keyframes fadeIn {
@@ -179,13 +211,13 @@
 
     <div class="launcher">
       <div class="logo"><img src="theme/icon.png" alt="Telatro Icon" /></div>
-      <h1>Telatro v1.5a</h1>
+      <h1>Telatro v1.5b</h1>
       <p>
         A full web port of the hit gambling game Balatro. Ad-free, tracker-free,
         and embeddable.
       </p>
       <div class="actions">
-        <button class="btn" type="button" onclick="location.href='game/'">
+        <button class="btn" type="button" onclick="location.href = 'game/'">
           Launch
         </button>
         <div class="save-row">
@@ -204,13 +236,17 @@
         accept=".zip,application/zip,application/x-zip-compressed"
         hidden
       />
+      <p class="credits">
+        Made by <a href="https://www.tomcat.sh/" target="_blank" rel="noopener noreferrer">tomcat</a>
+        &middot; saves by <a href="https://github.com/NarmakTwo" target="_blank" rel="noopener noreferrer">Kamran</a>
+      </p>
     </div>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
     <script src="balatroBackground.js"></script>
     <script>
       const instance = new BalatroShader({
-        container: ".shader-bg",
-        colours: { c1: "#DE443B", c2: "#006BB4", c3: "#162325" },
+        container: '.shader-bg',
+        colours: { c1: '#DE443B', c2: '#006BB4', c3: '#162325' },
         speed: 1.4,
         contrast: 2,
         spinAmount: 0.5,
@@ -220,20 +256,20 @@
     </script>
     <script>
       (function () {
-        const DB_NAME = "/home/web_user/love";
+        const DB_NAME = '/home/web_user/love';
         const DB_VERSION = 21;
-        const STORE_NAME = "FILE_DATA";
-        const MOUNT = "/home/web_user/love";
+        const STORE_NAME = 'FILE_DATA';
+        const MOUNT = '/home/web_user/love';
         const FILE_MODE = 33206; // S_IFREG | 0666
         const DIR_MODE = 16895; // S_IFDIR | 0777
 
-        const exportBtn = document.getElementById("exportSaves");
-        const importBtn = document.getElementById("importSaves");
-        const importInput = document.getElementById("importInput");
-        const statusEl = document.getElementById("saveStatus");
+        const exportBtn = document.getElementById('exportSaves');
+        const importBtn = document.getElementById('importSaves');
+        const importInput = document.getElementById('importInput');
+        const statusEl = document.getElementById('saveStatus');
 
         function setStatus(message, tone) {
-          statusEl.textContent = message || "";
+          statusEl.textContent = message || '';
           if (tone) statusEl.dataset.tone = tone;
           else delete statusEl.dataset.tone;
         }
@@ -246,7 +282,7 @@
         function openSaveDb() {
           return new Promise(function (resolve, reject) {
             if (!window.indexedDB) {
-              reject(new Error("IndexedDB is not available in this browser."));
+              reject(new Error('IndexedDB is not available in this browser.'));
               return;
             }
             const req = indexedDB.open(DB_NAME, DB_VERSION);
@@ -259,15 +295,15 @@
               } else {
                 store = db.createObjectStore(STORE_NAME);
               }
-              if (!store.indexNames.contains("timestamp")) {
-                store.createIndex("timestamp", "timestamp", { unique: false });
+              if (!store.indexNames.contains('timestamp')) {
+                store.createIndex('timestamp', 'timestamp', { unique: false });
               }
             };
             req.onsuccess = function () {
               resolve(req.result);
             };
             req.onerror = function () {
-              reject(req.error || new Error("Failed to open save database."));
+              reject(req.error || new Error('Failed to open save database.'));
             };
           });
         }
@@ -278,7 +314,7 @@
               resolve([]);
               return;
             }
-            const tx = db.transaction([STORE_NAME], "readonly");
+            const tx = db.transaction([STORE_NAME], 'readonly');
             const store = tx.objectStore(STORE_NAME);
             const req = store.openCursor();
             const entries = [];
@@ -292,25 +328,25 @@
               resolve(entries);
             };
             tx.onerror = function () {
-              reject(tx.error || new Error("Failed to read saves."));
+              reject(tx.error || new Error('Failed to read saves.'));
             };
           });
         }
 
         function toRelativePath(absPath) {
-          if (absPath === MOUNT) return "";
-          if (absPath.indexOf(MOUNT + "/") === 0) {
+          if (absPath === MOUNT) return '';
+          if (absPath.indexOf(MOUNT + '/') === 0) {
             return absPath.slice(MOUNT.length + 1);
           }
-          return absPath.replace(/^\//, "");
+          return absPath.replace(/^\//, '');
         }
 
         function toAbsolutePath(relPath) {
-          const clean = String(relPath || "")
-            .replace(/\\/g, "/")
-            .replace(/^\/+/, "")
-            .replace(/\/+$/, "");
-          return clean ? MOUNT + "/" + clean : MOUNT;
+          const clean = String(relPath || '')
+            .replace(/\\/g, '/')
+            .replace(/^\/+/, '')
+            .replace(/\/+$/, '');
+          return clean ? MOUNT + '/' + clean : MOUNT;
         }
 
         function isDirectoryMode(mode) {
@@ -320,13 +356,13 @@
         function ensureParentDirs(paths) {
           const dirs = new Set();
           paths.forEach(function (absPath) {
-            const parts = absPath.split("/");
+            const parts = absPath.split('/');
             // skip empty root pieces; rebuild parents under mount
-            let cur = "";
+            let cur = '';
             for (let i = 0; i < parts.length - 1; i++) {
               if (!parts[i]) continue;
-              cur += "/" + parts[i];
-              if (cur === MOUNT || cur.indexOf(MOUNT + "/") === 0) {
+              cur += '/' + parts[i];
+              if (cur === MOUNT || cur.indexOf(MOUNT + '/') === 0) {
                 dirs.add(cur);
               }
             }
@@ -336,7 +372,7 @@
 
         function downloadBlob(blob, filename) {
           const url = URL.createObjectURL(blob);
-          const a = document.createElement("a");
+          const a = document.createElement('a');
           a.href = url;
           a.download = filename;
           document.body.appendChild(a);
@@ -348,12 +384,12 @@
         }
 
         async function exportSaves() {
-          if (typeof JSZip === "undefined") {
-            setStatus("Zip library failed to load.", "err");
+          if (typeof JSZip === 'undefined') {
+            setStatus('Zip library failed to load.', 'err');
             return;
           }
           setBusy(true);
-          setStatus("Reading saves…");
+          setStatus('Reading saves…');
           let db;
           try {
             db = await openSaveDb();
@@ -366,7 +402,7 @@
               );
             });
             if (!files.length) {
-              setStatus("No save files found to export.", "err");
+              setStatus('No save files found to export.', 'err');
               return;
             }
 
@@ -381,14 +417,14 @@
               zip.file(rel, data);
             });
 
-            setStatus("Building zip…");
-            const blob = await zip.generateAsync({ type: "blob" });
+            setStatus('Building zip…');
+            const blob = await zip.generateAsync({ type: 'blob' });
             const stamp = new Date().toISOString().slice(0, 10);
-            downloadBlob(blob, "telatro-saves-" + stamp + ".zip");
-            setStatus("Exported " + files.length + " file(s).", "ok");
+            downloadBlob(blob, 'telatro-saves-' + stamp + '.zip');
+            setStatus('Exported ' + files.length + ' file(s).', 'ok');
           } catch (err) {
             console.error(err);
-            setStatus(err.message || "Export failed.", "err");
+            setStatus(err.message || 'Export failed.', 'err');
           } finally {
             if (db) db.close();
             setBusy(false);
@@ -397,7 +433,7 @@
 
         function writeEntries(db, entries) {
           return new Promise(function (resolve, reject) {
-            const tx = db.transaction([STORE_NAME], "readwrite");
+            const tx = db.transaction([STORE_NAME], 'readwrite');
             const store = tx.objectStore(STORE_NAME);
             entries.forEach(function (item) {
               store.put(item.entry, item.path);
@@ -406,18 +442,18 @@
               resolve();
             };
             tx.onerror = function () {
-              reject(tx.error || new Error("Failed to write saves."));
+              reject(tx.error || new Error('Failed to write saves.'));
             };
           });
         }
 
         async function importSavesFromFile(file) {
-          if (typeof JSZip === "undefined") {
-            setStatus("Zip library failed to load.", "err");
+          if (typeof JSZip === 'undefined') {
+            setStatus('Zip library failed to load.', 'err');
             return;
           }
           setBusy(true);
-          setStatus("Reading zip…");
+          setStatus('Reading zip…');
           let db;
           try {
             const zip = await JSZip.loadAsync(file);
@@ -429,13 +465,13 @@
               const name = names[i];
               const zipEntry = zip.files[name];
               if (!zipEntry || zipEntry.dir) continue;
-              const rel = name.replace(/\\/g, "/").replace(/^\/+/, "");
-              if (!rel || rel.endsWith("/")) continue;
+              const rel = name.replace(/\\/g, '/').replace(/^\/+/, '');
+              if (!rel || rel.endsWith('/')) continue;
               // skip macOS junk / absolute escapes
-              if (rel.indexOf("__MACOSX/") === 0 || rel.indexOf("..") !== -1) {
+              if (rel.indexOf('__MACOSX/') === 0 || rel.indexOf('..') !== -1) {
                 continue;
               }
-              const contents = await zipEntry.async("uint8array");
+              const contents = await zipEntry.async('uint8array');
               fileEntries.push({
                 path: toAbsolutePath(rel),
                 entry: {
@@ -447,14 +483,14 @@
             }
 
             if (!fileEntries.length) {
-              setStatus("Zip contained no save files.", "err");
+              setStatus('Zip contained no save files.', 'err');
               return;
             }
 
             const dirSet = ensureParentDirs(
               fileEntries.map(function (e) {
                 return e.path;
-              })
+              }),
             );
             dirSet.add(MOUNT);
 
@@ -468,33 +504,33 @@
             all.push.apply(all, fileEntries);
 
             db = await openSaveDb();
-            setStatus("Writing " + fileEntries.length + " file(s)…");
+            setStatus('Writing ' + fileEntries.length + ' file(s)…');
             await writeEntries(db, all);
             setStatus(
-              "Imported " +
+              'Imported ' +
                 fileEntries.length +
-                " file(s). Launch the game to use them.",
-              "ok"
+                ' file(s). Launch the game to use them.',
+              'ok',
             );
           } catch (err) {
             console.error(err);
-            setStatus(err.message || "Import failed.", "err");
+            setStatus(err.message || 'Import failed.', 'err');
           } finally {
             if (db) db.close();
             setBusy(false);
-            importInput.value = "";
+            importInput.value = '';
           }
         }
 
-        exportBtn.addEventListener("click", exportSaves);
-        importBtn.addEventListener("click", function () {
+        exportBtn.addEventListener('click', exportSaves);
+        importBtn.addEventListener('click', function () {
           const ok = window.confirm(
-            "Import will overwrite any existing saves that share the same filenames. Continue?"
+            'Import will overwrite any existing saves that share the same filenames. Continue?',
           );
           if (!ok) return;
           importInput.click();
         });
-        importInput.addEventListener("change", function () {
+        importInput.addEventListener('change', function () {
           const file = importInput.files && importInput.files[0];
           if (!file) return;
           importSavesFromFile(file);

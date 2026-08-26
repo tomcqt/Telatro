@@ -1,9 +1,9 @@
+-- Add Telatro Version Number
+TELATRO_VERSION = "1.5b"
+
 VERSION = '1.0.1o'
 VERSION = VERSION..'-FULL'
 --check_version
-
--- Add Telatro Version Number
-TELATRO_VERSION = "1.5"
 
 --Globals
 
