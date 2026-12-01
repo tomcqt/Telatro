@@ -1,1 +1,1 @@
-export {};
+import './tools/prepare.js';
