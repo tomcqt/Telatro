@@ -11,3 +11,4 @@ prod_test.sh
 node_modules/
 pnpm-lock.yaml
 package-lock.json
+dist/
