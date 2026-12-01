@@ -20,7 +20,7 @@ function findEocd(buf: Buffer): number {
   throw new Error('Not a zip archive (no EOCD found)');
 }
 
-function readZip(buf: Buffer): ZipEntry[] {
+export function readZip(buf: Buffer): ZipEntry[] {
   const eocd = findEocd(buf);
   const count = buf.readUInt16LE(eocd + 10);
   const cdSize = buf.readUInt16LE(eocd + 12);
