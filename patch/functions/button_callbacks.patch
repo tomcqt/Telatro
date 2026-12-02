@@ -1,0 +1,31 @@
+diff --git a/functions/button_callbacks.lua b/functions/button_callbacks.lua
+--- a/functions/button_callbacks.lua
++++ b/functions/button_callbacks.lua
+@@ -1718,6 +1718,27 @@ G.FUNCS.louisf_insta = function(e)
+   love.system.openURL( "https://www.instagram.com/louisfsoundtracks/" )
+ end
+ 
++G.FUNCS.telatro_source = function(e)
++  love.system.openURL( "https://github.com/tomcqt/Telatro" )
++end
++
++G.FUNCS.telatro_creator_site = function(e)
++  love.system.openURL( "https://www.tomcat.sh/" )
++end
++
++G.FUNCS.web_settings = function(e)
++  G.SETTINGS.paused = true
++  G.FUNCS.overlay_menu{
++    definition = create_UIBox_web_settings(),
++  }
++end
++
++G.FUNCS.change_web_ui_mode = function(args)
++  G.SETTINGS.WEB.ui_mode = args.to_key
++  G.F_MOBILE_UI = args.to_key == 2
++  G:save_settings()
++end
++
+ G.FUNCS.wishlist_steam = function(e)
+   love.system.openURL( "https://store.steampowered.com/app/2379780/Balatro/#game_area_purchase" )
+ end

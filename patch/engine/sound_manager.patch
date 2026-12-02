@@ -1,0 +1,33 @@
+diff --git a/engine/sound_manager.lua b/engine/sound_manager.lua
+--- a/engine/sound_manager.lua
++++ b/engine/sound_manager.lua
+@@ -28,7 +28,8 @@ for _, filename in ipairs(sound_files) do
+             table.insert(SOURCES[sound_code], s)
+             s.sound_code = sound_code
+             s.sound:setVolume(0)
+-            love.audio.play(s.sound)
++            -- love.audio.play(s.sound)
++            s.sound:play() -- fix for love.js
+             s.sound:stop()
+         end
+     end
+@@ -48,7 +49,8 @@ function PLAY_SOUND(args)
+             s.sfx_handled = 0
+             s.transition_timer = 0
+             SET_SFX(s, args)
+-            love.audio.play(s.sound)
++            -- love.audio.play(s.sound)
++            s.sound:play() -- fix for love.js
+             return s
+         end
+     end
+@@ -64,7 +66,8 @@ function PLAY_SOUND(args)
+     s.sfx_handled = 0
+     s.transition_timer = 0
+     SET_SFX(s, args)
+-    love.audio.play(s.sound)
++    -- love.audio.play(s.sound)
++    s.sound:play() -- fix for love.js
+     return s
+ end
+ 

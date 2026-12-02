@@ -1,0 +1,131 @@
+diff --git a/functions/UI_definitions.lua b/functions/UI_definitions.lua
+--- a/functions/UI_definitions.lua
++++ b/functions/UI_definitions.lua
+@@ -2394,6 +2394,23 @@ function create_UIBox_test_framework(variables)
+ return t                                      
+ end
+ 
++function G.UIDEF.telatro_popup()
++  return {n=G.UIT.ROOT, config = {align = "cm", minw = G.ROOM.T.w*5, minh = G.ROOM.T.h*5,padding = 0.15, r = 0.1, colour = {G.C.BLACK[1], G.C.BLACK[2], G.C.BLACK[3],0.6}}, nodes={
++    {n=G.UIT.C, config={align = "cm", minh = 1,r = 0.3, padding = 0.1, minw = 1, colour = G.C.WHITE, shadow = true}, nodes={
++      {n=G.UIT.C, config={align = "cm", minh = 1,r = 0.2, padding = 0.2, minw = 1, colour = G.C.CLEAR, outline = 1, outline_colour = G.C.BLACK}, nodes={
++        {n=G.UIT.R, config={align = "cm", padding = 0.05}, nodes=
++          nodes
++        },
++        {n=G.UIT.R, config={align = "cm", minw = 2.5, padding = 0.1, r = 0.1, hover = true, colour = G.C.ORANGE, button = "exit_overlay_menu", shadow = true}, nodes={
++            {n=G.UIT.R, config={align = "cm", padding = 0, no_fill = true}, nodes={
++              {n=G.UIT.T, config={text = "Back", scale = 0.5, colour = G.C.UI.TEXT_LIGHT}}
++            }}
++        }},
++      }}
++    }}
++  }}
++end
++
+ function G.UIDEF.usage_tabs()
+   return create_UIBox_generic_options({back_func = 'high_scores', contents ={create_tabs(
+     {tabs = {
+@@ -4350,6 +4367,15 @@ function G.UIDEF.credits()
+                       {n=G.UIT.R, config={align = "cm", padding = 0.2}, nodes={
+                         {n=G.UIT.T, config={text = "Modified with their permission", scale = text_scale*0.5, colour = G.C.UI.TEXT_LIGHT, shadow = true}},
+                       }},
++                      {n=G.UIT.R, config={align = "cm", padding = 0.2}, nodes={
++                        {n=G.UIT.T, config={text = "--------------------------------", scale = text_scale*0.5, colour = G.C.UI.TEXT_LIGHT, shadow = false}},
++                      }},
++                      {n=G.UIT.R, config={align = "cm", padding = 0}, nodes={
++                        {n=G.UIT.T, config={text = "running telatro v"..G.TELATRO, scale = text_scale*0.5, colour = G.C.UI.TEXT_LIGHT, shadow = true}}, -- Telatro Version Number!
++                      }},
++                      {n=G.UIT.R, config={align = "cm", padding = 0}, nodes={
++                        UIBox_button({label = {'click me!'}, button = 'telatro_source'})
++                      }} or nil,
+                     }},
+                     {n=G.UIT.C, config={align = "tm", padding = 0.1,outline_colour = G.C.JOKER_GREY, r = 0.1, outline = 1}, nodes={
+                       {n=G.UIT.R, config={align = "cm", padding = 0}, nodes={
+@@ -4405,6 +4431,16 @@ function G.UIDEF.credits()
+                           }},
+                         }},
+                       }},
++                      {n=G.UIT.R, config={align = "cm", padding = 0}, nodes={
++                        {n=G.UIT.T, config={text = "Web (LOVE.js)", scale = text_scale*0.45, colour = G.C.GOLD, shadow = true}},
++                      }},
++                      {n=G.UIT.R, config={align = "tm", padding = 0}, nodes={
++                        {n=G.UIT.C, config={align = "tl", padding = 0.03}, nodes={
++                          {n=G.UIT.R, config={align = "cl", padding = 0}, nodes={
++                            {n=G.UIT.T, config={text = 'tomcat', scale = text_scale*0.35, colour = G.C.UI.TEXT_LIGHT, shadow = true}},
++                          }},
++                        }},
++                      }},
+                     }},
+                   {n=G.UIT.C, config={align = "cm", padding = 0.1,outline_colour = G.C.JOKER_GREY, r = 0.1, outline = 1}, nodes={
+                     {n=G.UIT.R, config={align = "cm", padding = 0}, nodes={
+@@ -6216,6 +6252,8 @@ function create_UIBox_main_menu_buttons()
+           UIBox_button{id = 'main_menu_play', button = not G.SETTINGS.tutorial_complete and "start_run" or "setup_run", colour = G.C.BLUE, minw = 3.65, minh = 1.55, label = {localize('b_play_cap')}, scale = text_scale*2, col = true},
+           {n=G.UIT.C, config={align = "cm"}, nodes={
+             UIBox_button{button = 'options', colour = G.C.ORANGE, minw = 2.65, minh = 1.35, label = {localize('b_options_cap')}, scale = text_scale * 1.2, col = true},
++            {n=G.UIT.C, config={align = "cm", minw = 0.2}, nodes={}},
++            UIBox_button{id = 'web_settings_button', button = 'web_settings', colour = G.C.PURPLE, minw = 2.65, minh = 1.35, label = {'WEB', 'SETTINGS'}, scale = text_scale * 0.9, col = true},
+             G.F_QUIT_BUTTON and {n=G.UIT.C, config={align = "cm", minw = 0.2}, nodes={}} or nil,
+             G.F_QUIT_BUTTON and UIBox_button{button = quit_func, colour = G.C.RED, minw = 2.65, minh = 1.35, label = {localize('b_quit_cap')}, scale = text_scale * 1.2, col = true} or nil,
+           }},
+@@ -6434,3 +6472,65 @@ function UIBox_button(args)
+     but_UI_label
+     }}}
+ end
++
++--popup shown once per launch reminding the player to own the real game
++function create_UIBox_telatro_ownership()
++  local text_scale = 0.45
++  local function line(text, colour, scale)
++    return {n=G.UIT.R, config={align = "cm", padding = 0.03}, nodes={
++      {n=G.UIT.T, config={text = text, scale = scale or text_scale, colour = colour or G.C.UI.TEXT_LIGHT, shadow = true}}
++    }}
++  end
++  return create_UIBox_generic_options({no_back = true, no_esc = true, outline_colour = G.C.RED, contents = {
++    {n=G.UIT.R, config={align = "cm", padding = 0.1}, nodes={
++      {n=G.UIT.O, config={object = DynaText({string = {'HOLD UP!'}, colours = {G.C.RED}, shadow = true, float = true, rotate = true, bump = true, spacing = 3, scale = 1.1, pop_in = 0.3, silent = true})}},
++    }},
++    {n=G.UIT.R, config={align = "cm", padding = 0.15, r = 0.1, colour = G.C.BLACK, emboss = 0.05}, nodes={
++      {n=G.UIT.C, config={align = "cm", padding = 0.05}, nodes={
++        line('Telatro is a fan-made web port of'),
++        line('Balatro', G.C.FILTER, text_scale*1.4),
++        line('You should own a copy of the game'),
++        line('before playing it here!'),
++        {n=G.UIT.R, config={align = "cm", minh = 0.15}, nodes={}},
++        line('Please support LocalThunk and buy Balatro.', G.C.UI.TEXT_INACTIVE, text_scale*0.7),
++      }},
++    }},
++    {n=G.UIT.R, config={align = "cm", padding = 0.1}, nodes={
++      UIBox_button({button = 'wishlist_steam', label = {'Buy Balatro'}, colour = G.C.GREEN, minw = 3, minh = 0.8, scale = 0.5, col = true}),
++      {n=G.UIT.C, config={align = "cm", minw = 0.2}, nodes={}},
++      UIBox_button({id = 'telatro_own_it', button = 'exit_overlay_menu', label = {'I Own It!'}, colour = G.C.RED, minw = 3, minh = 0.8, scale = 0.5, col = true, focus_args = {snap_to = true}}),
++    }},
++  }})
++end
++
++--web settings menu
++function create_UIBox_web_settings()
++  return create_UIBox_generic_options({contents = {
++    {n=G.UIT.R, config={align = "cm", padding = 0.05}, nodes={
++      {n=G.UIT.T, config={text = 'WEB SETTINGS', scale = 0.7, colour = G.C.UI.TEXT_LIGHT, shadow = true}},
++    }},
++    {n=G.UIT.R, config={align = "cm", padding = 0.1, r = 0.1, colour = G.C.BLACK, emboss = 0.05}, nodes={
++      {n=G.UIT.C, config={align = "cm", padding = 0.1}, nodes={
++        create_option_cycle({w = 4, scale = 0.8, label = 'UI Mode', options = {'Normal', 'Phone'}, opt_callback = 'change_web_ui_mode', current_option = G.SETTINGS.WEB.ui_mode, focus_args = {snap_to = true}}),
++        create_toggle({label = 'Show FPS Counter', ref_table = G.SETTINGS.WEB, ref_value = 'show_fps', callback = function() G:save_settings() end}),
++        create_toggle({label = 'Mute When Tab Is Hidden', ref_table = G.SETTINGS.WEB, ref_value = 'mute_unfocused', callback = function(val) if not val then love.audio.setVolume(1) end; G:save_settings() end}),
++      }},
++    }},
++    {n=G.UIT.R, config={align = "cm", padding = 0.03}, nodes={
++      {n=G.UIT.T, config={text = 'Phone UI makes card descriptions larger for small screens', scale = 0.28, colour = G.C.UI.TEXT_INACTIVE}},
++    }},
++    {n=G.UIT.R, config={align = "cm", padding = 0.1}, nodes={
++      {n=G.UIT.T, config={text = "--------------------------------", scale = 0.25, colour = G.C.UI.TEXT_LIGHT}},
++    }},
++    {n=G.UIT.R, config={align = "cm", padding = 0}, nodes={
++      {n=G.UIT.T, config={text = 'Telatro v'..G.TELATRO..' created by', scale = 0.35, colour = G.C.UI.TEXT_LIGHT, shadow = true}},
++    }},
++    {n=G.UIT.R, config={align = "cm", padding = 0.05}, nodes={
++      UIBox_button({button = 'telatro_creator_site', label = {'tomcat.sh'}, colour = G.C.BLUE, minw = 3, minh = 0.6, scale = 0.45}),
++    }},
++  }})
++end

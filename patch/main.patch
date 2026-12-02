@@ -1,0 +1,256 @@
+diff --git a/main.lua b/main.lua
+--- a/main.lua
++++ b/main.lua
+@@ -1,6 +1,6 @@
+-if (love.system.getOS() == 'OS X' ) and (jit.arch == 'arm64' or jit.arch == 'arm') then jit.off() end
++-- if (love.system.getOS() == 'OS X' ) and (jit.arch == 'arm64' or jit.arch == 'arm') then jit.off() end
+ require "engine/object"
+-require "bit"
++-- require "bit"
+ require "engine/string_packer"
+ require "engine/controller"
+ require "back"
+@@ -28,7 +28,7 @@ require "engine/particles"
+ require "engine/text"
+ require "challenges"
+ 
+-math.randomseed( G.SEED )
++math.randomseed( G.SEED * 1239357157313485345834581 ) -- random number multiplication because idk fuck you
+ 
+ function love.run()
+ 	if love.load then love.load(love.arg.parseGameArguments(arg), arg) end
+@@ -86,33 +86,40 @@ end
+ function love.load() 
+ 	G:start_up()
+ 	
+-	--Steam integration
+-	local os = love.system.getOS()
+-	if os == 'OS X' or os == 'Windows' then 
+-		local st = nil
+-		--To control when steam communication happens, make sure to send updates to steam as little as possible
+-		if os == 'OS X' then
+-			local dir = love.filesystem.getSourceBaseDirectory()
+-			local old_cpath = package.cpath
+-			package.cpath = package.cpath .. ';' .. dir .. '/?.so'
+-			st = require 'luasteam'
+-			package.cpath = old_cpath
+-		else
+-			st = require 'luasteam'
+-		end
+-
+-		st.send_control = {
+-			last_sent_time = -200,
+-			last_sent_stage = -1,
+-			force = false,
+-		}
+-		if not (st.init and st:init()) then
+-			love.event.quit()
+-		end
+-		--Set up the render window and the stage for the splash screen, then enter the gameloop with :update
+-		G.STEAM = st
+-	else
+-	end
++	-- ################################################################
++	-- # Keep this commented out or else the game will crash! Telatro #
++	-- # does not need steam, so we should not use the "luasteam"     #
++	-- # library. If we do import it, then the game crashes, making   #
++	-- # it unplayable. Very sad! :(            -tomcat (telatro dev) #
++	-- ################################################################
++ 
++ -- why the fuck did i write it like that ^ ts aint even ai i just did that
++ 
++	-- --Steam integration
++	-- local os = love.system.getOS()
++	-- if os == 'OS X' or os == 'Windows' then 
++	-- 	local st = nil
++	-- 	--To control when steam communication happens, make sure to send updates to steam as little as possible
++	-- 	if os == 'OS X' then
++	-- 		local dir = love.filesystem.getSourceBaseDirectory()
++	-- 		local old_cpath = package.cpath
++	-- 		package.cpath = package.cpath .. ';' .. dir .. '/?.so'
++	-- 		st = require 'luasteam'
++	-- 		package.cpath = old_cpath
++	-- 	else
++	-- 		st = require 'luasteam'
++	-- 	end
++
++	-- 	st.send_control = {
++	-- 		last_sent_time = -200,
++	-- 		last_sent_stage = -1,
++	-- 		force = false,
++	-- 	}
++	-- 	if not (st.init and st:init()) then
++	-- 		love.event.quit()
++	-- 	end
++	-- 	--Set up the render window and the stage for the splash screen, then enter the gameloop with :update
++	-- 	G.STEAM = st
++	-- else
++	-- end
+ 
+ 	--Set the mouse to invisible immediately, this visibility is handled in the G.CONTROLLER
+ 	love.mouse.setVisible(false)
+@@ -127,6 +134,77 @@ end
+ function love.update( dt )
+ 	--Perf monitoring checkpoint
+     timer_checkpoint(nil, 'update', true)
++
++    -- Process save requests on the main thread for Web/love.js or if threads are disabled
++    if G and G.SAVE_MANAGER and G.SAVE_MANAGER.channel and (love.system.getOS() == 'Web' or not G.SAVE_MANAGER.thread:isRunning()) then
++        while true do
++            local request = G.SAVE_MANAGER.channel:pop()
++            if not request then break end
++            
++            if request.type == 'save_progress' then
++                local prefix_profile = (request.save_progress.SETTINGS.profile or 1)..''
++                if not love.filesystem.getInfo(prefix_profile) then love.filesystem.createDirectory( prefix_profile ) end
++                prefix_profile = prefix_profile..'/'
++
++                if not love.filesystem.getInfo(prefix_profile..'meta.jkr') then
++                    love.filesystem.append( prefix_profile..'meta.jkr', 'return {}' )
++                end
++
++                local meta = STR_UNPACK(get_compressed(prefix_profile..'meta.jkr') or 'return {}')
++                meta.unlocked = meta.unlocked or {}
++                meta.discovered = meta.discovered or {}
++                meta.alerted = meta.alerted or {}
++
++                local _append = false
++
++                for k, v in pairs(request.save_progress.UDA) do
++                    if string.find(v, 'u') and not meta.unlocked[k] then 
++                        meta.unlocked[k] = true
++                        _append = true
++                    end
++                    if string.find(v, 'd') and not meta.discovered[k] then 
++                        meta.discovered[k] = true
++                        _append = true
++                    end
++                    if string.find(v, 'a') and not meta.alerted[k] then 
++                        meta.alerted[k] = true
++                        _append = true
++                    end
++                end
++                if _append then compress_and_save( prefix_profile..'meta.jkr', STR_PACK(meta)) end
++
++                compress_and_save('settings.jkr', request.save_progress.SETTINGS)
++                compress_and_save(prefix_profile..'profile.jkr', request.save_progress.PROFILE)
++
++            elseif request.type == 'save_settings' then 
++                compress_and_save('settings.jkr', request.save_settings)
++                compress_and_save(request.profile_num..'/profile.jkr', request.save_profile)
++
++            elseif request.type == 'save_metrics' then 
++                compress_and_save('metrics.jkr', request.save_metrics)
++
++            elseif request.type == 'save_notify' then 
++                local prefix_profile = (request.profile_num or 1)..''
++                if not love.filesystem.getInfo(prefix_profile) then love.filesystem.createDirectory( prefix_profile ) end
++                prefix_profile = prefix_profile..'/'
++
++                if not love.filesystem.getInfo(prefix_profile..'unlock_notify.jkr') then love.filesystem.append( prefix_profile..'unlock_notify.jkr', '') end
++                local unlock_notify = get_compressed(prefix_profile..'unlock_notify.jkr') or ''
++
++                if request.save_notify and not string.find(unlock_notify, request.save_notify) then 
++                    compress_and_save( prefix_profile..'unlock_notify.jkr', unlock_notify..request.save_notify..'\n')
++                end
++
++            elseif request.type == 'save_run' then 
++                local prefix_profile = (request.profile_num or 1)..''
++                if not love.filesystem.getInfo(prefix_profile) then love.filesystem.createDirectory( prefix_profile ) end
++                prefix_profile = prefix_profile..'/'
++
++                compress_and_save(prefix_profile..'save.jkr', request.save_table)
++            end
++        end
++    end
++
+     G:update(dt)
+ end
+ 
+@@ -134,6 +212,29 @@ function love.draw()
+ 	--Perf monitoring checkpoint
+     timer_checkpoint(nil, 'draw', true)
+ 	G:draw()
++
++	--fps counter (fancy)
++	if G.SETTINGS and G.SETTINGS.WEB and G.SETTINGS.WEB.show_fps then
++		love.graphics.push('all')
++		love.graphics.setShader()
++		love.graphics.origin()
++		love.graphics.setColor(0, 0, 0, 0.6)
++		love.graphics.rectangle('fill', 4, 4, 70, 20, 4, 4)
++		love.graphics.setColor(1, 1, 1, 1)
++		TELATRO_FPS_FONT = TELATRO_FPS_FONT or love.graphics.newFont(12)
++		love.graphics.setFont(TELATRO_FPS_FONT)
++		love.graphics.print('FPS: '..love.timer.getFPS(), 10, 7)
++		love.graphics.pop()
++	end
++end
++
++function love.focus(f)
++	-- audio mute in background (happens anyways on some devices but oh well)
++	if G.SETTINGS and G.SETTINGS.WEB and G.SETTINGS.WEB.mute_unfocused then
++		love.audio.setVolume(f and 1 or 0)
++	else
++		love.audio.setVolume(1)
++	end
+ end
+ 
+ function love.keypressed(key)
+@@ -271,7 +372,10 @@ function love.errhand(msg)
+ 			v:setVibration()
+ 		end
+ 	end
+-	if love.audio then love.audio.stop() end
++	--love.audio.stop() throws inside love.js' OpenAL layer and takes the page down with it
++	if love.audio then
++		if love.system.getOS() == 'Web' then love.audio.setVolume(0) else love.audio.stop() end
++	end
+ 	love.graphics.reset()
+ 	local font = love.graphics.setNewFont("resources/fonts/m6x11plus.ttf", 20)
+ 
+@@ -279,7 +383,14 @@ function love.errhand(msg)
+ 	love.graphics.origin()
+ 
+ 
+-	local p = 'Oops! Something went wrong:\n'..msg..'\n\n'..(not _RELEASE_MODE and debug.traceback() or G.SETTINGS.crashreports and
++	-- with mods loaded the traceback is the useful part
++	local modded = rawget(_G, 'LOVELY_WEB_INFO')
++	local trace = debug.traceback('', 2)
++	print('Oops! Something went wrong:\n'..msg..'\n'..trace)
++
++	local p = 'Oops! Something went wrong:\n'..msg..'\n\n'..(modded and
++		('Telatro is running with '..modded.mods..' mod(s). If this started after installing a mod,\nturn it off on the Mods page of the launcher, or launch without mods.\n'..trace) or
++		not _RELEASE_MODE and debug.traceback() or G.SETTINGS.crashreports and
+ 		'Since you are opted in to sending crash reports, LocalThunk HQ was sent some useful info about what happened.\nDon\'t worry! There is no identifying or personal information. If you would like\nto opt out, change the \'Crash Report\' setting to Off' or
+ 		'Crash Reports are set to Off. If you would like to send crash reports, please opt in in the Game settings.\nThese crash reports help us avoid issues like this in the future')
+ 
+@@ -294,22 +405,17 @@ function love.errhand(msg)
+ 
+ 	end
+ 
+-	while true do
++	--LOVE 11 wants the error handler to return a per-frame function. The original
++	--blocking 'while true' loop never hands control back to the browser, which freezes the tab
++	--before the message is ever shown.
++	return function()
+ 		love.event.pump()
+ 
+ 		for e, a, b, c in love.event.poll() do
+ 			if e == "quit" then
+-				return
++				return 1
+ 			elseif e == "keypressed" and a == "escape" then
+-				return
+-			elseif e == "touchpressed" then
+-				local name = love.window.getTitle()
+-				if #name == 0 or name == "Untitled" then name = "Game" end
+-				local buttons = {"OK", "Cancel"}
+-				local pressed = love.window.showMessageBox("Quit "..name.."?", "", buttons)
+-				if pressed == 1 then
+-					return
+-				end
++				return 1
+ 			end
+ 		end
+ 

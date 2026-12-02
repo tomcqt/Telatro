@@ -1,0 +1,164 @@
+diff --git a/game.lua b/game.lua
+--- a/game.lua
++++ b/game.lua
+@@ -9,6 +9,7 @@ function Game:init()
+ end
+ 
+ function Game:start_up()
++    print("Starting up!")
+     --Load the settings file
+     local settings = get_compressed('settings.jkr')
+     local settings_ver = nil
+@@ -37,7 +38,15 @@ function Game:start_up()
+         end
+     end
+     self.SETTINGS.version = settings_ver or G.VERSION
++
++    --web settings
++    self.SETTINGS.WEB = self.SETTINGS.WEB or {}
++    if self.SETTINGS.WEB.ui_mode == nil then self.SETTINGS.WEB.ui_mode = 1 end
++    if self.SETTINGS.WEB.show_fps == nil then self.SETTINGS.WEB.show_fps = false end
++    if self.SETTINGS.WEB.mute_unfocused == nil then self.SETTINGS.WEB.mute_unfocused = true end
++    self.F_MOBILE_UI = self.SETTINGS.WEB.ui_mode == 2
+     self.SETTINGS.paused = nil
++    self.SETTINGS.tutorial_complete = G.F_SKIP_TUTORIAL -- fix tutorial something something idk
+ 
+     local new_colour_proto = self.C["SO_"..(self.SETTINGS.colourblind_option and 2 or 1)]
+     self.C.SUITS.Hearts = new_colour_proto.Hearts
+@@ -211,6 +220,8 @@ function Game:start_up()
+     boot_timer('prep stage', 'splash prep',1)
+     self:splash_screen()
+     boot_timer('splash prep', 'end',1)
++
++    print("Started up.")
+ end
+ 
+ function Game:init_item_prototypes()
+@@ -1528,7 +1539,8 @@ function Game:main_menu(change_context) --True if main menu is accessed from the
+     self:prep_stage(G.STAGES.MAIN_MENU, G.STATES.MENU, true)
+     self.GAME.selected_back = Back(G.P_CENTERS.b_red)
+ 
+-    if (not G.SETTINGS.tutorial_complete) and G.SETTINGS.tutorial_progress.completed_parts['big_blind'] then G.SETTINGS.tutorial_complete = true end
++    -- this line got updated so that you can actually play the game if the tutorial is skipped
++    if ((not G.SETTINGS.tutorial_complete) and G.SETTINGS.tutorial_progress.completed_parts['big_blind']) or G.F_SKIP_TUTORIAL then G.SETTINGS.tutorial_complete = true end
+ 
+     G.FUNCS.change_shadows{to_key = G.SETTINGS.GRAPHICS.shadows == 'On' and 1 or 2}
+ 
+@@ -1683,6 +1695,14 @@ function Game:main_menu(change_context) --True if main menu is accessed from the
+         blocking = false,
+         func = (function()
+                 set_main_menu_UI()
++                --ownership popup
++                if not G.TELATRO_OWNERSHIP_SHOWN then
++                    G.TELATRO_OWNERSHIP_SHOWN = true
++                    G.FUNCS.overlay_menu{
++                        definition = create_UIBox_telatro_ownership(),
++                        config = {no_esc = true}
++                    }
++                end
+                 return true
+             end)
+         }))
+@@ -1707,7 +1727,7 @@ function Game:main_menu(change_context) --True if main menu is accessed from the
+     UIBox{
+         definition = 
+         {n=G.UIT.ROOT, config={align = "cm", colour = G.C.UI.TRANSPARENT_DARK}, nodes={
+-            {n=G.UIT.T, config={text = 'Version: '..G.VERSION, scale = 0.3, colour = G.C.UI.TEXT_LIGHT}}
++            {n=G.UIT.T, config={text = 'Balatro v'..G.VERSION..'\nTelatro v'..G.TELATRO..'\nlove.js v11.4.1\nEmscripten v4.0.15\nLÖVE v11.5'..(rawget(_G, 'LOVELY_WEB_INFO') and ('\nLovely v'..LOVELY_WEB_INFO.version..' ('..LOVELY_WEB_INFO.mods..' mods)') or ''), scale = 0.3, colour = G.C.UI.TEXT_LIGHT}}
+         }}, 
+         config = {align="tri", offset = {x=0,y=0}, major = G.ROOM_ATTACH, bond = 'Weak'}
+     }
+@@ -2016,6 +2036,7 @@ function Game:init_game_object()
+ end
+ 
+ function Game:start_run(args)
++    print("Ran Game:start_run(args)!")
+     args = args or {}
+ 
+     local saveTable = args.savetext or nil
+@@ -2156,14 +2177,19 @@ function Game:start_run(args)
+         self.GAME.round_resets.reroll_cost = self.GAME.base_reroll_cost
+         self.GAME.current_round.reroll_cost = self.GAME.base_reroll_cost
+     end
++    -- print("passed 1")
+ 
+     G.GAME.chips_text = ''
+ 
+     if not saveTable then
+         if args.seed then self.GAME.seeded = true end
+-        self.GAME.pseudorandom.seed = args.seed or (not (G.SETTINGS.tutorial_complete or G.SETTINGS.tutorial_progress.completed_parts['big_blind']) and "TUTORIAL") or generate_starting_seed()
++        -- also got updated here to work properly
++        self.GAME.pseudorandom.seed = generate_starting_seed()
++        -- self.GAME.pseudorandom.seed = args.seed or (not (G.SETTINGS.tutorial_complete or G.SETTINGS.tutorial_progress.completed_parts['big_blind']) and "TUTORIAL" and (not G.F_SKIP_TUTORIAL)) or generate_starting_seed()
+     end
+ 
++    print("Generated seed: "..self.GAME.pseudorandom.seed)
++
+     for k, v in pairs(self.GAME.pseudorandom) do if v == 0 then self.GAME.pseudorandom[k] = pseudohash(k..self.GAME.pseudorandom.seed) end end
+     self.GAME.pseudorandom.hashed_seed = pseudohash(self.GAME.pseudorandom.seed)
+ 
+@@ -2175,9 +2201,13 @@ function Game:start_run(args)
+ 
+     if not saveTable then
+         self.GAME.round_resets.blind_choices.Boss = get_new_boss()
+-        self.GAME.current_round.voucher = G.SETTINGS.tutorial_progress and G.SETTINGS.tutorial_progress.forced_voucher or get_next_voucher_key()
+-        self.GAME.round_resets.blind_tags.Small = G.SETTINGS.tutorial_progress and G.SETTINGS.tutorial_progress.forced_tags and G.SETTINGS.tutorial_progress.forced_tags[1] or get_next_tag_key() 
+-        self.GAME.round_resets.blind_tags.Big = G.SETTINGS.tutorial_progress and G.SETTINGS.tutorial_progress.forced_tags and G.SETTINGS.tutorial_progress.forced_tags[2] or get_next_tag_key()
++        -- i hate this damn tutorial
++        self.GAME.current_round.voucher = get_next_voucher_key()
++        self.GAME.round_resets.blind_tags.Small = get_next_tag_key()
++        self.GAME.round_resets.blind_tags.Big = get_next_tag_key()
++        -- self.GAME.current_round.voucher = G.SETTINGS.tutorial_progress and G.SETTINGS.tutorial_progress.forced_voucher and (not G.F_SKIP_TUTORIAL) or get_next_voucher_key()
++        -- self.GAME.round_resets.blind_tags.Small = G.SETTINGS.tutorial_progress and G.SETTINGS.tutorial_progress.forced_tags and G.SETTINGS.tutorial_progress.forced_tags[1] and (not G.F_SKIP_TUTORIAL) or get_next_tag_key() 
++        -- self.GAME.round_resets.blind_tags.Big = G.SETTINGS.tutorial_progress and G.SETTINGS.tutorial_progress.forced_tags and G.SETTINGS.tutorial_progress.forced_tags[2] and (not G.F_SKIP_TUTORIAL) or get_next_tag_key()
+     else
+         if self.GAME.round_resets.blind and self.GAME.round_resets.blind.key then 
+             self.GAME.round_resets.blind = G.P_BLINDS[self.GAME.round_resets.blind.key]
+@@ -2232,6 +2262,7 @@ function Game:start_run(args)
+         consumeable_W = 2.3*G.CARD_W,
+         consumeable_H = 0.95*G.CARD_H
+     }
++    -- print("passed 4")
+ 
+ 
+     self.consumeables = CardArea(
+@@ -2266,6 +2297,7 @@ function Game:start_run(args)
+     G.playing_cards = {}
+ 
+     set_screen_positions()
++    -- print('passed 5')
+ 
+     G.SPLASH_BACK = Sprite(-30, -6, G.ROOM.T.w+60, G.ROOM.T.h+12, G.ASSET_ATLAS["ui_1"], {x = 2, y = 0})
+     G.SPLASH_BACK:set_alignment({
+@@ -2306,6 +2338,7 @@ function Game:start_run(args)
+             G.TIMERS.BACKGROUND = G.TIMERS.BACKGROUND - 60*(G.ARGS.spin.eased - G.ARGS.spin.amount)*_dt
+         end)
+     }))
++    -- print('passed 6')
+ 
+     if saveTable then 
+         local cardAreas = saveTable.cardAreas
+@@ -2376,6 +2409,7 @@ function Game:start_run(args)
+ 
+         self.GAME.starting_deck_size = #G.playing_cards
+     end
++    -- print('passed 7')
+ 
+     delay(0.5)
+ 
+@@ -2417,6 +2451,7 @@ function Game:start_run(args)
+         blind_chips = self.HUD_blind:get_UIE_by_ID('HUD_blind_count'),
+         blind_spacer = self.HUD:get_UIE_by_ID('blind_spacer')
+     }
++    -- print('passed 8')
+ 
+     check_and_set_high_score('most_money', G.GAME.dollars)
+ 
+@@ -2445,6 +2480,7 @@ function Game:start_run(args)
+             return true
+         end)
+       }))
++    print("passed all!") -- goal
+ end
+ 
+ function Game:update(dt)
