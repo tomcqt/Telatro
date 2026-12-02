@@ -7,7 +7,7 @@ const ZipSig = {
 } as const;
 type ZipSig = (typeof ZipSig)[keyof typeof ZipSig];
 
-interface ZipEntry {
+export interface ZipEntry {
   path: string;
   data: Buffer;
 }
