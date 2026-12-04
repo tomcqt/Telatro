@@ -24,7 +24,7 @@ interface HunkResult {
   replaced?: string[];
 }
 
-interface ApplyResult {
+export interface ApplyResult {
   text: string;
   results: HunkResult[];
 }
