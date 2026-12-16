@@ -6,6 +6,7 @@ import * as zlib from 'zlib';
 import { readZip } from './zip.js';
 import { getLogger } from '../logger.js';
 import { parsePatch, applyHunks, type ApplyResult } from './patch.js';
+import { buffer } from 'stream/consumers';
 
 const log = getLogger('prepare');
 
@@ -71,6 +72,16 @@ const ADAM7 = [
   [0, 1, 1, 2],
 ];
 // ('0044304403342033022310220112');
+
+const CRC_TABLE = (() => {
+  const t = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    t[n] = c >>> 0;
+  }
+  return t;
+})();
 
 function defaultSources(): string[] {
   const home = os.homedir();
@@ -191,6 +202,76 @@ function paeth(a: number, b: number, c: number): number {
   const pb = Math.abs(p - b);
   const pc = Math.abs(p - c);
   return pa <= pb && pa <= pc ? a : pb <= pc ? b : c;
+}
+
+function crc32(Buf: Buffer): number {
+  let c = 0xffffffff;
+  for (let i = 0; i < Buf.length; i++) c = CRC_TABLE[(c ^ Buf[i]) & 0xff] ^ (c >>> 8);
+  return (c ^ 0xffffffff) >>> 0;
+}
+
+function chunk(type: string, data: Buffer): Buffer {
+  const head = Buffer.alloc(8);
+  head.writeUInt32BE(data.length, 0);
+  head.write(type, 4, 'latin1');
+  const crc = Buffer.alloc(4);
+  crc.writeUInt32BE(crc32(Buffer.concat([head.subarray(4), data])), 0);
+  return Buffer.concat([head, data, crc]);
+}
+
+function encodePng(png: Png): Buffer {
+  const bpp = png.depth === 16 ? 8 : 4;
+  const stride = png.width * bpp;
+  const raw = Buffer.alloc((stride + 1) * png.height);
+  let prev: Buffer = Buffer.alloc(stride);
+  const cand = [0, 1, 2, 3, 4].map(() => Buffer.alloc(stride));
+  for (let y = 0; y < png.height; y++) {
+    const line = png.rgba.subarray(y * stride, (y + 1) * stride);
+    let best = 0;
+    let bestScore = Infinity;
+    for (let f = 0; f < 5; f++) {
+      const out = cand[f];
+      let score = 0;
+      for (let i = 0; i < stride; i++) {
+        const a = i >= bpp ? line[i - bpp] : 0;
+        const b = prev[i];
+        const c = i >= bpp ? prev[i - bpp] : 0;
+        const pred =
+          f === 0
+            ? 0
+            : f === 1
+              ? a
+              : f === 2
+                ? b
+                : f === 3
+                  ? (a + b) >> 1
+                  : paeth(a, b, c);
+        const v = (line[i] - pred) & 0xff;
+        out[i] = v;
+        score += v < 128 ? v : 256 - v;
+      }
+      if (score < bestScore) {
+        bestScore = score;
+        best = f;
+      }
+    }
+    raw[y * (stride + 1)] = best;
+    cand[best].copy(raw, y * (stride + 1) + 1);
+    prev = line;
+  }
+
+  const ihdr = Buffer.alloc(13);
+  ihdr.writeUInt32BE(png.width, 0);
+  ihdr.writeUInt32BE(png.height, 4);
+  ihdr[8] = png.depth;
+  ihdr[9] = 6; // RGBA
+  return Buffer.concat([
+    PNG_SIGNATURE,
+    chunk('IHDR', ihdr),
+    ...png.kept.map((k) => chunk(k.type, k.data)),
+    chunk('IDAT', zlib.deflateSync(raw, { level: 9 })),
+    chunk('IEND', Buffer.alloc(0)),
+  ]);
 }
 
 function decodePng(file: Buffer, name: string): Png {
@@ -340,6 +421,16 @@ function decodePng(file: Buffer, name: string): Png {
     }
   }
   return { width, height, depth, rgba, kept };
+}
+
+function padToSquare(png: Png, side: number): Png {
+  const bpp = png.depth === 16 ? 8 : 4;
+  const rgba = Buffer.alloc(side * side * bpp);
+  const rowBytes = png.width * bpp;
+  for (let y = 0; y < png.height; y++) {
+    png.rgba.copy(rgba, y * side * bpp, y * rowBytes, (y + 1) * rowBytes);
+  }
+  return { ...png, width: side, height: side, rgba };
 }
 
 /**
