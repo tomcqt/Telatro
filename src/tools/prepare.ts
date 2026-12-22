@@ -119,7 +119,7 @@ function resolveFolder(dir: string): string | null {
   return null;
 }
 
-function findSource(explicit?: string): string {
+export function findSource(explicit?: string): string {
   const tries = explicit ? [explicit] : defaultSources();
   for (const t of tries) {
     if (!fs.existsSync(t)) continue;
@@ -150,10 +150,10 @@ const isGameFile = (rel: string): boolean =>
     rel,
   );
 
-const listGameFiles = (dir: string): string[] =>
+export const listGameFiles = (dir: string): string[] =>
   walk(dir).filter(isGameFile).sort();
 
-function loadBalatro(source: string): GameFiles {
+export function loadBalatro(source: string): GameFiles {
   const files: GameFiles = new Map();
   if (fs.statSync(source).isDirectory()) {
     const dir = resolveFolder(source);
@@ -171,7 +171,7 @@ function loadBalatro(source: string): GameFiles {
   return files;
 }
 
-const listPatches = (
+export const listPatches = (
   dir: string = PATCH_DIR,
   exclude: string[] = [],
 ): string[] =>
@@ -219,7 +219,7 @@ function chunk(type: string, data: Buffer): Buffer {
   return Buffer.concat([head, data, crc]);
 }
 
-function encodePng(png: Png): Buffer {
+export function encodePng(png: Png): Buffer {
   const bpp = png.depth === 16 ? 8 : 4;
   const stride = png.width * bpp;
   const raw = Buffer.alloc((stride + 1) * png.height);
@@ -274,7 +274,7 @@ function encodePng(png: Png): Buffer {
   ]);
 }
 
-function decodePng(file: Buffer, name: string): Png {
+export function decodePng(file: Buffer, name: string): Png {
   if (file.length < 8 || !file.subarray(0, 8).equals(PNG_SIGNATURE))
     throw new Error(`${name} is not a PNG`);
 
@@ -437,7 +437,7 @@ function padToSquare(png: Png, side: number): Png {
  * fix webgl textures because they have to be power of two squares for some
  * reason
  */
-function padTextures(files: GameFiles): string[] {
+export function padTextures(files: GameFiles): string[] {
   const padded: string[] = [];
   let checked = 0;
   for (const [rel, data] of files) {
