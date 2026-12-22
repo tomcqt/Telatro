@@ -455,8 +455,11 @@ function padTextures(files: GameFiles): string[] {
     if (width === height && isPowerOfTwo(width)) continue;
     const side = nextPowerOfTwo(Math.max(width, height));
     files.set(rel, encodePng(padToSquare(decodePng(data, rel), size)));
-    // FIXME: incomplete
+    padded.push(`${rel}: ${width}x${height} -> ${side}x${side}`);
   }
+  log.info(`checked ${checked} texture(s): ` + (padded.length ? `padded ${padded.length} to ^2` : 'all are ^2'));
+  padded.forEach((p) => log.info('padded: ' + p));
+  return padded;
 }
 
 export function prepare(options: PrepareOptions = {}): PrepareResult {
@@ -528,5 +531,14 @@ export function prepare(options: PrepareOptions = {}): PrepareResult {
   }
 
   const padded = padTextures(files);
-  // FIXME: incomplete
+
+  const out = options.out || OUT_DIR;
+  fs.rmSync(out, { recursive: true, force: true });
+  for (const [rel, data] of files) {
+    const dest = path.join(out, rel);
+    fs.mkdirSync(path.dirname(dest), { recursive: true });
+    fs.writeFileSync(dest, data);
+  }
+  log(`[prepare] wrote ${files.size} files to ${path.relative(ROOT, out) || out}`);
+  return { out, source, failed, fuzzy, padded };
 }
